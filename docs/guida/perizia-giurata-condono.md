@@ -22,3 +22,11 @@ copiato da un'altra pratica: il rischio principale sono i pezzi rimasti dell'alt
 - Idoneita' statica, scarichi, requisiti igienico-sanitari: chi li ha firmati e quando; servono anche per un
   deposito solo se pertinenti (es. W.C. e scarico).
 - Elenco degli allegati: tavole, foto, visure, planimetrie, ricevute.
+
+## Come si modifica il documento senza cambiarne il formato
+- Il .doc si corregge "sul posto" con LibreOffice via UNO (`/usr/bin/python3` con `uno`): ricerca e sostituzione
+  esatta, si salva con il filtro "MS Word 97". Ogni sostituzione deve trovare il testo una volta sola (contarla).
+- Se il testo sostitutivo contiene quello cercato, non ripetere la ricerca (si inserirebbe due volte).
+- Non sostituire a cavallo di un pezzo in grassetto: il grassetto si sposta; fermare la ricerca prima.
+- Controllo: conversione in PDF di originale e copia, stesse pagine e stessi caratteri, confronto a vista.
+- Il documento contiene dati personali: resta in `pratiche/*/input|output` (fuori dal repository).
