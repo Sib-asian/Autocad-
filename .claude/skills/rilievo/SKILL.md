@@ -45,6 +45,8 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
   quote, retini e layer dell'esempio; geometria dalla tavola approvata.
 - Non toccare le tavole che l'utente approva: confronto automatico entita' per entita' prima di consegnare.
 - Consegna nello stesso formato DWG dell'originale. Quello che manca nel file si chiede, non si inventa.
+- Documenti Word della pratica (perizia giurata, idoneita' statica, igienico-sanitaria, relazione, incarico) da
+  esempi dello studio: `rilievo/documenti.py` (formato invariato), controlli in `docs/guida/perizia-giurata-condono.md`.
 
 ## Passi
 

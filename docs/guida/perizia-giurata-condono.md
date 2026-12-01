@@ -30,3 +30,20 @@ copiato da un'altra pratica: il rischio principale sono i pezzi rimasti dell'alt
 - Non sostituire a cavallo di un pezzo in grassetto: il grassetto si sposta; fermare la ricerca prima.
 - Controllo: conversione in PDF di originale e copia, stesse pagine e stessi caratteri, confronto a vista.
 - Il documento contiene dati personali: resta in `pratiche/*/input|output` (fuori dal repository).
+
+## Fascicolo completo per il condono (pratica T001)
+Documenti da adattare dagli esempi dello studio: perizia giurata, certificato di idoneita' statica, autocertificazione
+igienico-sanitaria (art. 96 L.R. 11/2010), relazione tecnica illustrativa, lettera di affidamento incarico.
+- Strumento: `/usr/bin/python3 rilievo/documenti.py struttura <esempio.doc>` per vedere paragrafi, numerazioni
+  automatiche e grassetti; poi `... modifica <esempio.doc> <nuovo.doc> <operazioni.json>` (riscrivi / elimina /
+  sostituisci; il testo nuovo prende il formato prevalente del paragrafo). Le operazioni con i dati del cliente
+  stanno in `pratiche/*/input` (fuori dal repository).
+- Dopo: nessun residuo dell'esempio (nomi, numeri di pratica, particelle, date, importi), numerazione e rimandi
+  ("punto 17)") giusti, stesso numero di pagine dell'esempio.
+- Le date del vecchio fascicolo (dichiarazioni, sopralluogo, giuramento) sono quasi sempre rimaste nello schema: si
+  svuotano, non si tengono.
+- Igienico-sanitario: requisiti del D.M. 05/07/1975 verificati sulla pianta (altezze medie, superfici, 1/8 delle
+  finestre); quelli non rispettati si dichiarano in deroga (art. 35 L. 47/85), mai "conforme" copiato dall'esempio.
+- Idoneita' statica: la descrizione della struttura dell'esempio (c.a., pilastri, prove) non si copia; si scrive
+  solo cio' che risulta dai grafici (spessori dei muri, forma, copertura) e il resto resta da compilare dopo il
+  sopralluogo del tecnico.
