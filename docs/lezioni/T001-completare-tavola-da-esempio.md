@@ -24,3 +24,11 @@ completare ("noti cio' che manca"), la TAV 2 approvata da non toccare.
 
 ## Esito
 Consegna approvata dall'utente al primo giro ("impeccabile"): il metodo sopra e' quello da ripetere.
+
+## Documenti della pratica (perizia, idoneita' statica, igienico-sanitaria, relazione, incarico)
+| Errore | Causa | Rimedio |
+|---|---|---|
+| Consegnati documenti con molti campi "______" | Ho trattato come ignoti dati che erano gia' disponibili (schema precedente del cliente, DWG) | L'utente vuole documenti **pronti all'uso**: si usano tutti i dati a disposizione (schemi precedenti, tavole, prospetti per volumi e finestre); un dato che proprio non c'e' si toglie riformulando la frase, non si lascia lo spazio. Restano solo i campi del modulo (firma, cronologico e data del cancelliere) |
+| Volume e finestre "da calcolare" | Non avevo misurato i prospetti | Volume vuoto per pieno = somma per falda di impronta x altezza esterna media dai prospetti; finestre e porte misurate sui prospetti |
+
+Regola: le deduzioni tecniche inserite (struttura, impianti) si elencano all'utente nel messaggio, una riga ciascuna.
