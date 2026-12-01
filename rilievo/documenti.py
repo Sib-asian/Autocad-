@@ -7,6 +7,8 @@ Operazioni (lista di dict, applicate in ordine):
   lasciando intatto l'inizio "tieni" (es. la parola in grassetto); il resto prende il formato del primo carattere
   sostituito.
 - {"paragrafo": "chiave", "elimina": True}  toglie il paragrafo (la numerazione automatica si aggiorna).
+- {"paragrafo": "chiave", "pagina_nuova": True}  il paragrafo comincia su una pagina nuova.
+  Con "occorrenza": n si sceglie l'n-esimo di piu' paragrafi che contengono la chiave.
 - {"dopo": "chiave", "nuovo": "testo"}  inserisce un paragrafo nuovo, con lo stesso stile, dopo quello con "chiave".
 Usa /usr/bin/python3 (quello con il modulo uno) e soffice in modalita' headless.
 """
@@ -74,8 +76,10 @@ def _formato_prevalente(p, salta: int = 0) -> dict:
     return max(conta.values(), key=lambda x: x[0])[1] if conta else {}
 
 
-def _trova(doc, chiave):
+def _trova(doc, chiave, occorrenza=None):
     tr = [p for p in paragrafi(doc) if _norm(chiave) in _norm(p.getString())]
+    if occorrenza:  # piu' paragrafi uguali: si sceglie quale (1 = il primo)
+        return tr[occorrenza - 1]
     if len(tr) != 1:
         raise ValueError(f"paragrafo {chiave[:50]!r}: trovati {len(tr)}")
     return tr[0]
@@ -98,7 +102,12 @@ def applica(doc, operazioni) -> list[str]:
                 raise ValueError(f"cerca {a[:50]!r}: {n} occorrenze invece di {atteso}")
             log.append(f"{n} x {a[:60]}")
         elif "paragrafo" in op:
-            p = _trova(doc, op["paragrafo"])
+            p = _trova(doc, op["paragrafo"], op.get("occorrenza"))
+            if op.get("pagina_nuova"):  # il paragrafo comincia su una pagina nuova (es. verbale di giuramento)
+                import uno
+                p.setPropertyValue("BreakType", uno.Enum("com.sun.star.style.BreakType", "PAGE_BEFORE"))
+                log.append(f"pagina nuova: {op['paragrafo'][:60]}")
+                continue
             if op.get("elimina"):
                 p.dispose()
                 log.append(f"eliminato: {op['paragrafo'][:60]}")
