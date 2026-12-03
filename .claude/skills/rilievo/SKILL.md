@@ -48,6 +48,10 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
 - Documenti Word della pratica (perizia giurata, idoneita' statica, igienico-sanitaria, relazione, incarico) da
   esempi dello studio: `rilievo/documenti.py` (formato invariato), controlli in `docs/guida/perizia-giurata-condono.md`.
 
+## DOCFA (catasto)
+
+- L'utente usa DOCFA 4.0: guida e casi in `docs/guida/docfa.md`, da aggiornare a ogni pratica.
+
 ## Passi
 
 1. **Pratica.** `rilievo nuova <codice>`; copia gli input in `input/schizzi`, `input/dwg`, `input/foto`

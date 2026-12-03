@@ -1,0 +1,34 @@
+# DOCFA 4.0 - guida di lavoro (si arricchisce a ogni pratica)
+
+L'utente usa DOCFA 4.0. Ogni pratica DOCFA aggiunge qui cio' che ha insegnato (casi, causali, errori di
+validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con il perche' di ogni scelta.
+
+## Quadro B - Dati generali (Denuncia di variazione)
+
+### Causale di presentazione: Variazione, tipo
+| Caso | Cosa spuntare |
+|---|---|
+| Ampliamento | 5 - Altre: AMPLIAMENTO |
+| Ampliamento + diversa distribuzione interna | 5 - Altre: AMPLIAMENTO E DIVERSA DISTRIBUZIONE DEGLI SPAZI INTERNI |
+| Solo diversa distribuzione interna | 5 - Altre: DIVERSA DISTRIBUZIONE DEGLI SPAZI INTERNI |
+| Correzione di una planimetria errata, senza lavori | 1 - Planimetrica |
+| Unita' prima "in corso di costruzione" (F/3) ora finita | 3 - Ultimazione di fabbricato urbano |
+| Solo cambio d'uso | 4 - di Destinazione (da ... a ...) |
+| Planimetria mai presentata | 6 - Presentazione planimetria mancante |
+
+- "Variazione completata in data": data di fine dei lavori della variazione (da titolo edilizio o atto).
+
+### Unita' e altri campi
+- Ampliamento di un'unita': 1 in soppressione, 1 in costituzione, 1 derivata a destinazione ordinaria.
+- Tipo Mappale (protocollo e data): obbligatorio se la variazione cambia la sagoma in mappa (nuovo corpo a terra,
+  ampliamento in pianta): prima Pregeo, poi DOCFA. Vuoto se la sagoma non cambia.
+- Elaborati grafici: Planimetrie = numero delle planimetrie delle unita' costituite.
+
+## Pratiche fatte
+| Data | Caso | Note |
+|---|---|---|
+| 03/12/2026 | Ampliamento (1 sub soppresso, 1 costituito) | Causale 5 - Altre: AMPLIAMENTO; compilata dall'utente |
+
+## Da sviluppare insieme
+- Quadri successivi (dati delle unita', classamento proposto, poligoni e superfici catastali).
+- Planimetria DOCFA dal nostro DWG (scala, formato e stile richiesti dal catasto) con il programma `rilievo`.
