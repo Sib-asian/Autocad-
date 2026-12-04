@@ -12,6 +12,7 @@ Prima di iniziare una pratica si leggono tutte le lezioni del tipo di lavoro ric
 | C004 | catastale ortogonale per APE con `rilievo assi` | [C004-catastale-ortogonale-assi.md](C004-catastale-ortogonale-assi.md) |
 | C005 | appartamento stretto per APE; vani e facce dei tramezzi | [C005-catastale-appartamento-stretto.md](C005-catastale-appartamento-stretto.md) |
 | Q001 | quote disegnate sul PDF della planimetria catastale (+ pagina a 1:100) | [Q001-quote-su-pdf-catastale.md](Q001-quote-su-pdf-catastale.md) |
+| Q003 | tutti i lati di tutti i vani, senza sovrapposizioni ne' pareti spezzate dalle porte | [Q003-quote-vani-pulite.md](Q003-quote-vani-pulite.md) |
 | T001 | completare una tavola di un DWG esistente su una tavola d'esempio | [T001-completare-tavola-da-esempio.md](T001-completare-tavola-da-esempio.md) |
 
 ## Alla fine di ogni pratica (obbligatorio, anche se è andata bene)

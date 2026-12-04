@@ -50,7 +50,9 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
 
 ## Quote sul PDF di una planimetria catastale
 
-- `rilievo quota-pdf` (lezione `docs/lezioni/Q001-...`): quote vettoriali sul PDF originale + pagina a 1:100.
+- `rilievo quota-pdf` (lezioni `docs/lezioni/Q001-...`, `Q003-...`): quote vettoriali sul PDF originale + pagina a
+  1:100. Solo i vani, ogni lato (rettangoli: 2 quote), porte chiuse a meta' muro, nessuna parete spezzata dalla
+  porta, nessun numero sovrapposto (controllo finale = 0).
 
 ## DOCFA (catasto)
 
