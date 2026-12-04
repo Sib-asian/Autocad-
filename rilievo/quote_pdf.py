@@ -136,7 +136,11 @@ def quota_planimetria(pdf: str, conf: str, out: str, px_m: float | None = None, 
             rr = contorni_vani(img, [semi[i] for i in idx], px_m, modo_v, c.get("CHIUDI", 0), c.get("PORTE", ()),
                                lunghezza=c.get("LUNGHEZZA_MURO", 20), spessore_max=c.get("SPESSORE_MURO", 0.40),
                                apertura=c.get("APERTURA", 0.45), semplifica=c.get("SEMPLIFICA", 0.10),
-                               rettangolo=c.get("RETTANGOLO", 1.01), gradino=c.get("GRADINO", 0.20))
+                               rettangolo=c.get("RETTANGOLO", 1.01), gradino=c.get("GRADINO", 0.20),
+                               nicchia_prof=c.get("NICCHIA", 0.45), aperture_max=c.get("APERTURE", 0.0),
+                               sporgenze=c.get("SPORGENZE", 1.0), cancella=c.get("CANCELLA", ()),
+                               aperti={j for j, i in enumerate(idx) if len(c["CONTORNI"][i]) > 2
+                                       and "a" in c["CONTORNI"][i][2]})
             for i, r_ in zip(idx, rr):
                 risultati[i] = r_
         for seme, ris in zip(c["CONTORNI"], risultati):
@@ -144,9 +148,15 @@ def quota_planimetria(pdf: str, conf: str, out: str, px_m: float | None = None, 
                 print("seme nel muro:", seme)
                 continue
             poly, mask, muri_v = ris
-            if len(seme) > 2 and "r" in seme[2]:  # vano da quotare come rettangolo (scale, nicchie, gradini)
-                cs_, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-                poly = cv2.boxPoints(cv2.minAreaRect(max(cs_, key=cv2.contourArea))).astype(float)
+            if len(seme) > 2 and "b" in seme[2]:  # vano rettangolo con una porta nell'angolo: il rettangolo intero
+                ys_, xs_ = np.nonzero(mask)
+                a0, b0, a1, b1 = xs_.min(), ys_.min(), xs_.max() + 1, ys_.max() + 1
+                poly = np.array([(a0, b0), (a0, b1), (a1, b1), (a1, b0)], float)
+            if len(seme) > 2 and "r" in seme[2]:  # vano da quotare come rettangolo: il piu' grande dentro il vano
+                ys_, xs_ = np.nonzero(mask)
+                r_ = rettangolo_inscritto(mask[ys_.min():ys_.max() + 1, xs_.min():xs_.max() + 1])
+                a0, b0, a1, b1 = r_[0] + xs_.min(), r_[1] + ys_.min(), r_[2] + xs_.min() + 1, r_[3] + ys_.min() + 1
+                poly = np.array([(a0, b0), (a0, b1), (a1, b1), (a1, b0)], float)
             cx, cy = poly.mean(axis=0)
             area = mask.sum() * px_m ** 2
             if area > c.get("AREA_MAX", 80):
@@ -321,8 +331,9 @@ def quote_vano(muri, u, v, frazione_h: float = 0.25, frazione_v: float = 0.8):
 
 def contorni_vani(img_gray, semi, px_m: float, modo: str = "tutti", chiudi: int = 0, chiusure=(),
                   lunghezza: int = 20, spessore_max: float = 0.40, apertura: float = 0.45,
-                  semplifica: float = 0.10, rettangolo: float = 0.93, nicchia_prof: float = 0.60,
-                  nicchia_larg: float = 2.0, gradino: float = 0.20):
+                  semplifica: float = 0.10, rettangolo: float = 0.93, nicchia_prof: float = 0.45,
+                  nicchia_larg: float = 2.0, gradino: float = 0.20, aperture_max: float = 0.0, aperti=(),
+                  sporgenze: float = 1.0, cancella=()):
     """Contorno interno (poligono in pixel) del vano che contiene ogni seme. `chiusure`: linee (u1, v1, u2, v2)
     che chiudono le porte, cosi' ogni vano e' uno spazio chiuso a se'."""
     import cv2
@@ -340,13 +351,30 @@ def contorni_vani(img_gray, semi, px_m: float, modo: str = "tutti", chiudi: int 
         muri = muri | grandi[lab].astype(np.uint8)
     k = int(round(spessore_max / px_m)) | 1  # muro a due linee: pieno fra le due linee (niente intercapedini)
     muri = cv2.morphologyEx(muri, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)))
-    for u1, v1, u2, v2 in chiusure:  # porte chiuse
+    for u1, v1, u2, v2 in cancella:  # segni di porte presi per muri (tacche, battute): via
+        cv2.line(muri, (int(u1), int(v1)), (int(u2), int(v2)), 0, 5)
+    for u1, v1, u2, v2 in chiusure:  # porte e finestre chiuse sul filo interno del muro
         cv2.line(muri, (int(u1), int(v1)), (int(u2), int(v2)), 1, 3)
+    if aperture_max:
+        # porte e finestre: il muro e' interrotto. Si richiude sul suo stesso allineamento (tutto lo spessore), cosi'
+        # il vano finisce sul filo interno del muro e non entra nel vano della porta o della finestra (Q003-Q010)
+        D = int(round(aperture_max / px_m))
+        L = int(round(0.25 / px_m))
+        bh = cv2.morphologyEx(muri, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (L, 1)))
+        bv = cv2.morphologyEx(muri, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, L)))
+        bh = cv2.morphologyEx(bh, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (D, 1)))
+        bv = cv2.morphologyEx(bv, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (1, D)))
+        muri_chiusi = (muri | bh | bv).astype(bool)
     muri = muri.astype(bool)
+    if not aperture_max:
+        muri_chiusi = muri
     libero = (~muri).astype(np.uint8)
-    n, comp = cv2.connectedComponents(libero, connectivity=4)
+    libero_c = (~muri_chiusi).astype(np.uint8)
+    n, comp0 = cv2.connectedComponents(libero, connectivity=4)
+    n, comp1 = cv2.connectedComponents(libero_c, connectivity=4)
     out = []
-    for u, v_ in semi:
+    for i_s, (u, v_) in enumerate(semi):
+        comp = comp0 if (aperti and i_s in aperti) or not comp1[int(v_), int(u)] else comp1
         kk = comp[int(v_), int(u)]
         if kk == 0:
             out.append(None)
@@ -362,6 +390,8 @@ def contorni_vani(img_gray, semi, px_m: float, modo: str = "tutti", chiudi: int 
         if mask.sum() == 0:
             out.append(None)
             continue
+        if modo == "hv":
+            mask = togli_vani_porta(mask, nicchia_prof / px_m, nicchia_larg / px_m)
         cs, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         c = max(cs, key=cv2.contourArea)
         if modo == "hv":  # muri solo dritti: contorno esatto a squadra (niente tagli obliqui sugli angoli)
@@ -370,17 +400,78 @@ def contorni_vani(img_gray, semi, px_m: float, modo: str = "tutti", chiudi: int 
             eps = max(2.0, semplifica / px_m)
             poly = cv2.approxPolyDP(c, eps, True)[:, 0, :].astype(float)
         if modo == "hv":
-            poly = _pulisci_poligono(_togli_nicchie(poly, nicchia_prof / px_m, nicchia_larg / px_m, 0.08 / px_m))
+            poly = _pulisci_poligono(_togli_nicchie(poly, nicchia_prof / px_m, nicchia_larg / px_m, 0.08 / px_m,
+                                                    spina=0.15 / px_m))
+            poly = _a_squadra(poly, max(semplifica, gradino) / px_m)  # gradini di 1-2 px rimasti dopo le nicchie
         else:
             poly = _semplifica(poly, minimo=semplifica / px_m)
             poly = _semplifica(_togli_nicchie(poly, nicchia_prof / px_m, nicchia_larg / px_m, 0.08 / px_m),
                                minimo=semplifica / px_m)
-        # vano quasi rettangolare (rientranze piccole, nicchie, gradini): si quota come rettangolo
-        rr = cv2.minAreaRect(c)
-        if len(poly) > 4 and cv2.contourArea(c) / max(rr[1][0] * rr[1][1], 1) > rettangolo:
-            poly = cv2.boxPoints(rr).astype(float)
-        out.append((poly, mask, muri))
+        # vano rettangolo con sporgenze dentro porte, finestre o nicchie: si quota il rettangolo piu' grande tutto
+        # dentro il vano (le sporgenze non sono parte del vano). Lezione Q007-Q010.
+        ys_, xs_ = np.nonzero(mask)
+        y0_, y1_, x0_, x1_ = ys_.min(), ys_.max(), xs_.min(), xs_.max()
+        r_ = rettangolo_inscritto(mask[y0_:y1_ + 1, x0_:x1_ + 1])
+        if r_ is not None and len(poly) > 4:
+            ra = (r_[2] - r_[0] + 1) * (r_[3] - r_[1] + 1)
+            if mask.sum() / max(ra, 1) <= sporgenze + 1e-9:
+                a0, b0, a1, b1 = r_[0] + x0_, r_[1] + y0_, r_[2] + x0_ + 1, r_[3] + y0_ + 1
+                poly = np.array([(a0, b0), (a0, b1), (a1, b1), (a1, b0)], float)
+        out.append((poly, mask, muri_chiusi))
     return out
+
+
+def togli_vani_porta(mask, prof_max: float, larg_max: float):
+    """Toglie dal vano le parti che stanno dentro i vani di porte e finestre: rispetto al rettangolo piu' grande
+    dentro il vano, ogni sporgenza profonda al massimo `prof_max` (spessore di un muro) e larga al massimo
+    `larg_max` non e' vano. Le sporgenze piu' grandi (bracci di un vano a L) restano. Pratiche Q003-Q010."""
+    import cv2
+    m = mask.astype(np.uint8)
+    for _ in range(3):
+        ys, xs = np.nonzero(m)
+        if not len(xs):
+            break
+        y0, x0 = ys.min(), xs.min()
+        r = rettangolo_inscritto(m[y0:ys.max() + 1, x0:xs.max() + 1])
+        if r is None:
+            break
+        R = np.zeros_like(m)
+        R[r[1] + y0:r[3] + y0 + 1, r[0] + x0:r[2] + x0 + 1] = 1
+        resto = (m & (1 - R)).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(resto, connectivity=4)
+        tolto = False
+        for k in range(1, n):
+            bx, by, bw, bh = st[k][:4]
+            lato_x = bx + bw <= r[0] + x0 + 1 or bx >= r[2] + x0  # a sinistra o a destra del rettangolo
+            prof, larg = (bw, bh) if lato_x else (bh, bw)
+            if prof <= prof_max and larg <= larg_max:
+                m[lab == k] = 0
+                tolto = True
+        if not tolto:
+            break
+    return m
+
+
+def rettangolo_inscritto(mask):
+    """Il rettangolo (lati orizzontali e verticali) piu' grande tutto dentro la maschera: (x0, y0, x1, y1)."""
+    m = mask.astype(bool)
+    h, w = m.shape
+    alt = np.zeros(w, int)
+    migliore, ris = 0, None
+    for y in range(h):
+        alt = np.where(m[y], alt + 1, 0)
+        pila = []  # istogramma: area massima
+        for x in range(w + 1):
+            a = alt[x] if x < w else 0
+            inizio = x
+            while pila and pila[-1][1] >= a:
+                xi, ai = pila.pop()
+                area = ai * (x - xi)
+                if area > migliore:
+                    migliore, ris = area, (xi, y - ai + 1, x - 1, y)
+                inizio = xi
+            pila.append((inizio, a))
+    return ris
 
 
 def _a_squadra(punti, minimo: float):
@@ -432,6 +523,15 @@ def _a_squadra(punti, minimo: float):
             q = _pulisci_poligono(q)
             cambiato = True
             break
+    q = _pulisci_poligono(q)
+    # lati quasi orizzontali o verticali (scarto di pochi pixel): resi esatti, si sposta il vertice di arrivo
+    for i in range(len(q)):
+        a, b = q[i], q[(i + 1) % len(q)]
+        dx, dy = abs(b[0] - a[0]), abs(b[1] - a[1])
+        if 0 < dy <= max(2.0, minimo / 3) and dx > dy:
+            q[(i + 1) % len(q)] = np.array([b[0], a[1]])
+        elif 0 < dx <= max(2.0, minimo / 3) and dy > dx:
+            q[(i + 1) % len(q)] = np.array([a[0], b[1]])
     return _pulisci_poligono(q)
 
 
@@ -456,7 +556,7 @@ def _pulisci_poligono(q):
     return np.array(out)
 
 
-def _togli_nicchie(poly, prof_max: float, larg_max: float, tol: float):
+def _togli_nicchie(poly, prof_max: float, larg_max: float, tol: float, spina: float = 0.0):
     """Toglie dal contorno le nicchie di porte e finestre (e i piccoli pilastri): due lati corti e opposti con in
     mezzo un tratto, fra due lati allineati. La parete resta un solo lato, da quotare per intero."""
     pts = [np.asarray(p, float) for p in poly]
@@ -468,7 +568,8 @@ def _togli_nicchie(poly, prof_max: float, larg_max: float, tol: float):
             p0, p1, p2, p3, p4, p5 = (pts[(i + k) % n] for k in range(6))
             s2, s3, s4 = p2 - p1, p3 - p2, p4 - p3
             l2, l3, l4 = np.linalg.norm(s2), np.linalg.norm(s3), np.linalg.norm(s4)
-            if min(l2, l3, l4) < 1e-6 or l2 > prof_max or l4 > prof_max or l3 > larg_max:
+            stecca = l3 <= spina  # segno di una porta (linea sottile nel vano o fuori): si toglie anche se lungo
+            if min(l2, l3, l4) < 1e-6 or l3 > larg_max or ((l2 > prof_max or l4 > prof_max) and not stecca):
                 continue
             if np.dot(s2, s4) / (l2 * l4) > -0.8:  # i due lati della nicchia vanno in versi opposti
                 continue
@@ -592,3 +693,33 @@ def _piazza(q, testo, th, scuro, piazzati, verso, meta, px_m):
     piazzati.append(rt.buffer(th * 0.1))
     piazzati.append(lin.buffer(0.8))
     return (da[0], da[1], db[0], db[1]), tuple(c), urti > 2
+
+
+def lato_su_muro(img_gray, a, b, nrm_esterno, px_m: float, spessore_min: float = 0.08, soglia: int = 150) -> float:
+    """Quota parte del lato a-b ha dietro (verso `nrm_esterno`) un muro vero, cioe' un tratto scuro spesso almeno
+    `spessore_min`. Le linee sottili di porte, finestre e segni grafici non contano (pratiche Q003-Q010)."""
+    h, w = img_gray.shape
+    tmin = max(2, int(round(spessore_min / px_m)))
+    cerca = int(round(0.25 / px_m))
+    a, b, nrm = np.asarray(a, float), np.asarray(b, float), np.asarray(nrm_esterno, float)
+    ok = n = 0
+    for f in np.linspace(0.1, 0.9, 15):
+        p = a + (b - a) * f
+        n += 1
+        run, visto = 0, False
+        for d in range(1, cerca + tmin + 2):
+            x, y = int(round(p[0] + nrm[0] * d)), int(round(p[1] + nrm[1] * d))
+            if not (0 <= x < w and 0 <= y < h):
+                break
+            scuro = img_gray[y, x] < soglia
+            if scuro:
+                run += 1
+                visto = True
+                if run >= tmin:
+                    ok += 1
+                    break
+            elif visto:
+                run, visto = 0, False
+                if d > cerca:
+                    break
+    return ok / max(n, 1)

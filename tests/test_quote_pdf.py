@@ -57,3 +57,23 @@ def test_contorno_a_squadra_senza_tagli_obliqui():
         assert abs(d[0]) < 1e-6 or abs(d[1]) < 1e-6  # solo lati orizzontali e verticali
     lati = sorted(round(float(np.linalg.norm(q[(i + 1) % len(q)] - q[i]))) for i in range(len(q)))
     assert 1 not in lati and 20 in lati  # il rumore di 1 px sparisce, il gradino da 20 resta
+
+
+def test_vano_porta_non_e_parte_del_vano():
+    """Q003-Q010: la parte di vano dentro il vano di una porta o finestra (profonda quanto il muro) si toglie; il
+    braccio di un vano a L resta."""
+    from rilievo.quote_pdf import togli_vani_porta
+    m = np.zeros((120, 160), np.uint8)
+    m[10:90, 10:110] = 1          # vano 100 x 80
+    m[90:100, 20:50] = 1          # vano porta: profondo 10, largo 30 -> via
+    m[10:60, 110:150] = 1         # braccio della L: 40 x 50 -> resta
+    out = togli_vani_porta(m, prof_max=15, larg_max=60)
+    assert out[95, 30] == 0 and out[30, 130] == 1 and out[50, 50] == 1
+
+
+def test_rettangolo_inscritto():
+    from rilievo.quote_pdf import rettangolo_inscritto
+    m = np.zeros((60, 100), bool)
+    m[10:50, 10:90] = 1
+    m[50:58, 40:70] = 1
+    assert rettangolo_inscritto(m) == (10, 10, 89, 49)
