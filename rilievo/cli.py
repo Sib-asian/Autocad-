@@ -291,6 +291,12 @@ def cmd_assi(a) -> int:
     return 1 if corti else 0
 
 
+def cmd_quota_pdf(a) -> int:
+    from .quote_pdf import quota_planimetria
+    print(quota_planimetria(a.pdf, a.quote, a.out, scala=a.scala or None))
+    return 0
+
+
 def cmd_linee(a) -> int:
     from .assi import linee_scansione
     for nome, righe in linee_scansione(a.immagine, a.lunghezza).items():
@@ -327,6 +333,12 @@ def main(argv=None) -> int:
     s.add_argument("pratica")
     s.add_argument("--versione-dwg", default="ACAD2000")
     s.set_defaults(f=cmd_assi)
+    s = sp.add_parser("quota-pdf", help="disegna le quote sul PDF di una planimetria catastale (+ pagina in scala)")
+    s.add_argument("pdf")
+    s.add_argument("quote", help="file .py con CROP, WH, ANGOLO, Q, TOTALI, CLIP (es. pratiche/Q001/modello/quote.py)")
+    s.add_argument("out")
+    s.add_argument("--scala", type=int, default=100, help="scala della pagina aggiunta (0 = nessuna)")
+    s.set_defaults(f=cmd_quota_pdf)
     s = sp.add_parser("linee", help="linee orizzontali e verticali di una scansione raddrizzata (per gli assi)")
     s.add_argument("immagine")
     s.add_argument("--lunghezza", type=int, default=20, help="lunghezza minima in pixel")

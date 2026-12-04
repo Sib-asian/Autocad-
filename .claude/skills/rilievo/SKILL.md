@@ -48,6 +48,10 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
 - Documenti Word della pratica (perizia giurata, idoneita' statica, igienico-sanitaria, relazione, incarico) da
   esempi dello studio: `rilievo/documenti.py` (formato invariato), controlli in `docs/guida/perizia-giurata-condono.md`.
 
+## Quote sul PDF di una planimetria catastale
+
+- `rilievo quota-pdf` (lezione `docs/lezioni/Q001-...`): quote vettoriali sul PDF originale + pagina a 1:100.
+
 ## DOCFA (catasto)
 
 - L'utente usa DOCFA 4.0: guida e casi in `docs/guida/docfa.md`, da aggiornare a ogni pratica.
