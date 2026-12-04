@@ -15,6 +15,8 @@ Prima di iniziare una pratica si leggono tutte le lezioni del tipo di lavoro ric
 | Q003 | tutti i lati di tutti i vani, senza sovrapposizioni ne' pareti spezzate dalle porte | [Q003-quote-vani-pulite.md](Q003-quote-vani-pulite.md) |
 | T001 | completare una tavola di un DWG esistente su una tavola d'esempio | [T001-completare-tavola-da-esempio.md](T001-completare-tavola-da-esempio.md) |
 
+Revisione generale degli schemi d'errore: [RETROSPETTIVA-2026-12.md](RETROSPETTIVA-2026-12.md) (leggere sempre).
+
 ## Alla fine di ogni pratica (obbligatorio, anche se è andata bene)
 
 1. **Lezione**: `docs/lezioni/<codice>-<argomento>.md` con la tabella errore / causa / rimedio permanente e le

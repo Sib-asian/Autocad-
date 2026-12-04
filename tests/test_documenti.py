@@ -52,3 +52,14 @@ def test_errore_se_il_testo_non_si_trova(tmp_path):
     r = subprocess.run(["/usr/bin/python3", str(MODULO), "modifica", str(src), str(dst), str(ops)],
                        capture_output=True, text=True, timeout=300)
     assert r.returncode != 0 and "occorrenze" in r.stderr
+
+
+def test_controlla_trova_campi_vuoti_e_residui(tmp_path):
+    from rilievo.documenti import controlla
+    p = tmp_path / "d.docx"
+    d = docx.Document()
+    d.add_paragraph("Il sottoscritto Mario nato a ______ per la pratica 961 del vecchio cliente.")
+    d.save(p)
+    probl = controlla(str(p), vietate=["961"], campi_ammessi=0)
+    assert any("campi vuoti" in x for x in probl) and any("961" in x for x in probl)
+    assert controlla(str(p), vietate=["Spina"], campi_ammessi=1) == []

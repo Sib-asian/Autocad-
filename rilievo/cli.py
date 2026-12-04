@@ -297,6 +297,18 @@ def cmd_quota_pdf(a) -> int:
     return 0
 
 
+def cmd_controlla_doc(a) -> int:
+    from .documenti import controlla
+    tot = 0
+    for f in a.file:
+        p = controlla(f, [v.strip() for v in (a.vietate or "").split(",") if v.strip()], a.campi, a.esempio)
+        print(f"{f}: {'OK' if not p else 'DA CORREGGERE'}")
+        for x in p:
+            print("  -", x)
+        tot += len(p)
+    return 1 if tot else 0
+
+
 def cmd_linee(a) -> int:
     from .assi import linee_scansione
     for nome, righe in linee_scansione(a.immagine, a.lunghezza).items():
@@ -339,6 +351,12 @@ def main(argv=None) -> int:
     s.add_argument("out")
     s.add_argument("--scala", type=int, default=100, help="scala della pagina aggiunta (0 = nessuna)")
     s.set_defaults(f=cmd_quota_pdf)
+    s = sp.add_parser("controlla-doc", help="controlla documenti Word da consegnare: campi vuoti, residui dell'esempio")
+    s.add_argument("file", nargs="+")
+    s.add_argument("--vietate", help="parole dell'esempio che non devono restare, separate da virgola")
+    s.add_argument("--campi", type=int, default=0, help="campi vuoti ammessi (firma, data del cancelliere...)")
+    s.add_argument("--esempio", help="documento d'esempio da cui e' nato (per i doppi spazi nuovi)")
+    s.set_defaults(f=cmd_controlla_doc)
     s = sp.add_parser("linee", help="linee orizzontali e verticali di una scansione raddrizzata (per gli assi)")
     s.add_argument("immagine")
     s.add_argument("--lunghezza", type=int, default=20, help="lunghezza minima in pixel")

@@ -94,6 +94,16 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
 7. **Lezione.** Finita la pratica: lezione in `docs/lezioni/`, test del caso reale, controllo automatico se
    l'errore si può riconoscere, regole nuove qui. Procedura completa in `docs/lezioni/README.md`.
 
+## Prima di ogni consegna (qualsiasi lavoro)
+
+1. Guardare il prodotto finale ingrandito come lo apre l'utente (AutoCAD sfondo nero / PDF a scala / Word).
+2. Controlli automatici a zero: `rilievo verifica`, `quota-pdf` (lati corti e numeri nel disegno di controllo in
+   `anteprime/`), `controlla-doc` (campi vuoti, residui dell'esempio).
+3. Pronto all'uso: niente "da compilare" per dati che si trovano nei file della pratica.
+4. Nessun elemento inventato; le deduzioni si elencano all'utente, una riga ciascuna.
+5. Se l'utente segnala un errore: causa, correzione nel programma, ricontrollo di TUTTO il lotto, test, lezione.
+Schemi d'errore e motivi: `docs/lezioni/RETROSPETTIVA-2026-12.md`.
+
 ## Regole che non si piegano
 
 - Quote progressive: la misura e' la distanza dal punto 0, non il parziale. Nel modello `da`/`a` sono progressive

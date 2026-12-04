@@ -191,3 +191,40 @@ if __name__ == "__main__":
     else:  # modifica src dst operazioni.json
         ops = json.load(open(sys.argv[4], encoding="utf-8"))
         print("\n".join(modifica(sys.argv[2], sys.argv[3], ops)))
+
+
+def testo_documento(percorso: str) -> str:
+    """Testo di un .doc/.docx (LibreOffice da riga di comando, senza uno)."""
+    import shutil
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as t:
+        src = Path(t) / Path(percorso).name
+        shutil.copy(percorso, src)
+        subprocess.run(["soffice", "--headless", "--convert-to", "txt:Text (encoded):UTF8", "--outdir", t, str(src)],
+                       capture_output=True, timeout=300)
+        return (Path(t) / (src.stem + ".txt")).read_text(encoding="utf-8", errors="replace")
+
+
+def controlla(percorso: str, vietate=(), campi_ammessi: int = 0, esempio: str | None = None) -> list[str]:
+    """Problemi di un documento da consegnare (lezione T001): campi vuoti "____" oltre a quelli del modulo
+    (firma, data del cancelliere), parole rimaste dall'esempio (`vietate`: nomi, particelle, numeri di pratica),
+    doppi spazi e virgole sole lasciati da frasi riscritte."""
+    import re
+    t = testo_documento(percorso)
+    out = []
+    vuoti = re.findall(r"_{4,}", t)
+    if len(vuoti) > campi_ammessi:
+        righe = [r.strip()[:90] for r in t.splitlines() if "____" in r]
+        out.append(f"{len(vuoti)} campi vuoti (ammessi {campi_ammessi}): " + " | ".join(righe[:6]))
+    for v in vietate:
+        if v and re.search(re.escape(v), t, re.IGNORECASE):
+            out.append(f"resta dall'esempio: {v!r}")
+    if esempio:  # doppi spazi nuovi (quelli del modello d'origine sono impaginazione, non errori)
+        conta = lambda x: len(re.findall(r"\S {2}(?! )\S", x))  # noqa: E731
+        nuovi = conta(t) - conta(testo_documento(esempio))
+        if nuovi > 0:
+            out.append(f"{nuovi} doppi spazi in piu' rispetto all'esempio (frasi riscritte da ricontrollare)")
+    if re.search(r"\w ,|,,", t):
+        out.append("virgola sola o doppia")
+    return out

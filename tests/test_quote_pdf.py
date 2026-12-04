@@ -77,3 +77,13 @@ def test_rettangolo_inscritto():
     m[10:50, 10:90] = 1
     m[50:58, 40:70] = 1
     assert rettangolo_inscritto(m) == (10, 10, 89, 49)
+
+
+def test_disegno_di_controllo_segnala_i_lati_corti(tmp_path):
+    from rilievo.quote_pdf import disegno_controllo
+    img = np.full((200, 300), 255, np.uint8)
+    poly = np.array([(10, 10), (210, 10), (210, 110), (230, 110), (230, 150), (10, 150)], float)  # 20 px = 0,51 m
+    conf = {"CLIP": (0, 0, 300, 200)}
+    corti = disegno_controllo(img, [((50, 50), poly)], [], 0.0254, conf, str(tmp_path / "x.pdf"))
+    assert len(corti) == 1 and abs(corti[0][3] - 0.508) < 0.01
+    assert (tmp_path / "anteprime" / "x_controllo.png").exists()

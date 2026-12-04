@@ -113,6 +113,7 @@ def quota_planimetria(pdf: str, conf: str, out: str, px_m: float | None = None, 
             else:
                 Q += quote_vano(muri, u, v, *fr)
     verso_di, meta = {}, {}
+    contorni_finali = []  # (seme, poligono) per il disegno di controllo
     img = None
     if True:  # scansione raddrizzata: serve ai contorni dei vani e al controllo delle sovrapposizioni
         import cv2
@@ -157,6 +158,7 @@ def quota_planimetria(pdf: str, conf: str, out: str, px_m: float | None = None, 
                 r_ = rettangolo_inscritto(mask[ys_.min():ys_.max() + 1, xs_.min():xs_.max() + 1])
                 a0, b0, a1, b1 = r_[0] + xs_.min(), r_[1] + ys_.min(), r_[2] + xs_.min() + 1, r_[3] + ys_.min() + 1
                 poly = np.array([(a0, b0), (a0, b1), (a1, b1), (a1, b0)], float)
+            contorni_finali.append((seme, poly))
             cx, cy = poly.mean(axis=0)
             area = mask.sum() * px_m ** 2
             if area > c.get("AREA_MAX", 80):
@@ -215,9 +217,11 @@ def quota_planimetria(pdf: str, conf: str, out: str, px_m: float | None = None, 
                                       meta.get(iq), px_m)
         u1, v1, u2, v2 = linea
         quota(pg, m(u1, v1), m(u2, v2), testo, centro=m(*centro), **stile)
-        rapporto.append(urti)
-    n_urti = sum(1 for u in rapporto if u)
+        rapporto.append((urti, linea, centro, testo))
+    n_urti = sum(1 for u in rapporto if u[0])
     print(f"controllo: {len(Q)} quote, {n_urti} con il numero che tocca qualcosa")
+    if img is not None:
+        disegno_controllo(img, contorni_finali, rapporto, px_m, c, out)
     for (u1, v1, u2, v2), est in c.get("TOTALI", []):
         quota(pg, m(u1, v1), m(u2, v2), f"{math.hypot(u2 - u1, v2 - v1) * px_m:.2f}",
               est=[(m(*a), m(*b)) for a, b in est], **stile)
@@ -723,3 +727,43 @@ def lato_su_muro(img_gray, a, b, nrm_esterno, px_m: float, spessore_min: float =
                 if d > cerca:
                     break
     return ok / max(n, 1)
+
+
+def disegno_controllo(img, contorni, rapporto, px_m: float, c: dict, out: str, corto: float = 0.70) -> list:
+    """Disegno di controllo (non si consegna): sulla scansione, contorno di ogni vano in verde, lati corti (sotto
+    `corto` m: possibili vani di porte o finestre presi per stanza) in rosso e numerati, linee di quota in blu, numeri
+    che toccano qualcosa in arancione. Scrive <uscita>_controllo.png in una cartella "anteprime" accanto all'uscita
+    e restituisce l'elenco dei lati corti, da guardare uno per uno prima di consegnare (lezioni Q003-Q010)."""
+    import cv2
+    from pathlib import Path
+    col = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+    corti = []
+    for seme, poly in contorni:
+        for j in range(len(poly)):
+            a, b = poly[j], poly[(j + 1) % len(poly)]
+            L = float(np.linalg.norm(b - a)) * px_m
+            if L < corto:
+                corti.append((tuple(int(v) for v in seme[:2]), tuple(int(v) for v in a), tuple(int(v) for v in b), L))
+                k = len(corti)
+                cv2.line(col, tuple(int(v) for v in a), tuple(int(v) for v in b), (0, 0, 255), 3)
+                cv2.putText(col, str(k), (int((a[0] + b[0]) / 2) + 4, int((a[1] + b[1]) / 2) - 4), 0, 0.5,
+                            (0, 0, 255), 1)
+            else:
+                cv2.line(col, tuple(int(v) for v in a), tuple(int(v) for v in b), (0, 160, 0), 1)
+    for urti, (u1, v1, u2, v2), centro, testo in rapporto:
+        cv2.line(col, (int(u1), int(v1)), (int(u2), int(v2)), (255, 120, 0), 1)
+        if urti:
+            cv2.circle(col, (int(centro[0]), int(centro[1])), 9, (0, 140, 255), 2)
+    clips = c["CLIP"] if isinstance(c["CLIP"][0], (list, tuple)) else [c["CLIP"]]
+    cartella = Path(out).parent / "anteprime"
+    cartella.mkdir(exist_ok=True)
+    for k_, (a0, b0, a1, b1) in enumerate(clips):
+        crop = col[int(b0):int(b1), int(a0):int(a1)]
+        f = min(2.2, 1400 / max(crop.shape[:2]))
+        nome = cartella / f"{Path(out).stem}_controllo{'' if len(clips) == 1 else f'_{k_ + 1}'}.png"
+        cv2.imwrite(str(nome), cv2.resize(crop, None, fx=f, fy=f, interpolation=cv2.INTER_AREA))
+    print(f"controllo dei vani: {len(corti)} lati sotto {corto:.2f} m da guardare (porte/finestre prese per "
+          f"stanza?) -> {cartella}")
+    for k, (seme, a, b, L) in enumerate(corti, 1):
+        print(f"  {k}: vano {seme}, lato {a}-{b}, {L:.2f} m")
+    return corti

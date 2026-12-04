@@ -13,5 +13,6 @@ tecniche (pianta, prospetti, sezioni) in DWG AutoCAD 2018 e PDF. Si risponde in 
   piante da catastale e APE: C001-C005;
   completare tavole di un DWG esistente: T001; DOCFA: docs/guida/docfa.md;
   quote sul PDF catastale: Q001, Q003).
+- Prima di ogni consegna: checklist della skill e `docs/lezioni/RETROSPETTIVA-2026-12.md` (schemi d'errore).
 - Alla fine di ogni pratica, anche se è andata bene: lezione, test del caso reale, controllo automatico se
   possibile, procedura aggiornata (vedi `docs/lezioni/README.md`). Così ogni lavoro rende il successivo migliore.
