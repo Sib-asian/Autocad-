@@ -38,13 +38,14 @@ Font Caveat (scrittura a mano del banco di prova): SIL Open Font License, `asset
 
 ## Pack AutoCAD in Python (prodotto a pagamento, separato)
 
-Se ti servono solo le 10 automazioni rapide sui DXF — pulizia disegno,
+Se ti servono solo le 11 automazioni rapide sui DXF — pulizia disegno,
 superfici dei vani con CSV, tavola con cartiglio e viewport in scala
 1:50, computo blocchi e lunghezze, standardizzazione layer, verifica
 del disegno, scheda di sintesi, chiusura dei contorni quasi-chiusi,
-controllo di consegna GO/NO-GO e lavoro in lotto su una cartella —
+controllo di consegna GO/NO-GO, lavoro in lotto su una cartella e
+verifica delle quote scritte rispetto alle misure reali —
 c'è un piccolo pack a pagamento, pronto all'uso, con pianta di esempio
-(5 vani, 70 m²) e 32 test automatici: 19 €, pagamento unico.
+(5 vani, 70 m²) e 37 test automatici: 19 €, pagamento unico.
 
 https://francesco670.gumroad.com/l/pack-autocad-in-python-v2
 
