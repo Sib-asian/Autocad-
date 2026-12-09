@@ -66,6 +66,7 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
   Ricalcolo con LibreOffice (0 errori) e confronto con le quantita' calcolate in Python prima di consegnare.
 - Senza prezzi (computo metrico) se l'utente non chiede l'estimativo; esclusioni scritte in chiaro.
 - Consegna in Word (`scrivi_word`) + Excel; prima di consegnare scorrere la lista "cosa manca" della lezione M001 (linea vita, balconi, piano terra/cantinato, esterni, impianti completi, fibra, pulizia).
+- Errori della L.10 o dei grafici: proporre e scrivere la soluzione tecnica (R uguale o maggiore, senza ridurre le altezze), non lasciarli come dubbio (lezione M001, terzo giro).
 
 ## DOCFA (catasto)
 

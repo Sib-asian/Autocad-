@@ -26,19 +26,19 @@ CORTILE = 24.14                # lunghezza delle pareti del cantinato sui cortil
 # ---------------------------------------------------------------- infissi (dai prospetti)
 # sigla, piano, prospetto, locale, tipo, L, H, n, requisito, rif L10, note
 INF = [
-    ("F1", "Primo", "N-S", "Letti (4 alloggi)", "Porta-finestra 2 ante", 1.50, 2.40, 4, "Uw ≤ 1,64", "FN3", ""),
-    ("F2", "Primo", "E", "Letti lato est (all. 3 e 4)", "Porta-finestra 2 ante", 1.45, 2.40, 2, "Uw ≤ 1,65", "FN2", ""),
-    ("F3", "Primo", "N", "Cucina-soggiorno all. 1", "Porta-finestra 2 ante", 2.70, 2.40, 1, "Uw ≤ 1,64", "FN5", ""),
-    ("F4", "Primo", "S", "Cucine all. 2 e 4", "Porta-finestra 2 ante", 2.00, 2.40, 2, "Uw ≤ 1,64", "FN7 / FN5",
-     "! Cucina all. 2: nella relazione L.10 è 2,70 x 2,40 (FN5), nei prospetti 2,00 x 2,40"),
+    ("F1", "Primo", "N-S", "Letti (4 alloggi)", "Porta-finestra 2 ante", 1.50, 2.40, 4, "Uw ≤ 1,58", "FN3", ""),
+    ("F2", "Primo", "E", "Letti lato est (all. 3 e 4)", "Porta-finestra 2 ante", 1.45, 2.40, 2, "Uw ≤ 1,58", "FN2", ""),
+    ("F3", "Primo", "N", "Cucina-soggiorno all. 1", "Porta-finestra 2 ante", 2.70, 2.40, 1, "Uw ≤ 1,58", "FN5", ""),
+    ("F4", "Primo", "S", "Cucine all. 2 e 4", "Porta-finestra 2 ante", 2.00, 2.40, 2, "Uw ≤ 1,58", "FN7 / FN5",
+     "Misura dei prospetti (nella L.10 2,70 x 2,40)"),
     ("F5", "Primo", "N", "Cucina all. 3", "Finestra 2 ante", 3.00, 1.40, 1, "Uw ≤ 1,58", "FN1",
-     "! Nella relazione L.10 è 3,20 x 1,40"),
-    ("F6", "Primo", "N-S", "W.C. (4 alloggi)", "Finestra 1 anta (anta-ribalta)", 0.80, 1.40, 4, "Uw ≤ 1,65", "FN4",
-     "! La relazione L.10 riporta solo 2 finestre dei W.C. (manca nei W.C. degli all. 3 e 4)"),
-    ("F7", "Primo", "S", "Corridoio comune", "Finestra 2 ante", 1.30, 1.40, 1, "Uw ≤ 1,64", "FN6",
-     "! Nella relazione L.10 è 1,40 x 1,40"),
+     "Misura dei prospetti (nella L.10 3,20 x 1,40)"),
+    ("F6", "Primo", "N-S", "W.C. (4 alloggi)", "Finestra 1 anta (anta-ribalta)", 0.80, 1.40, 4, "Uw ≤ 1,58", "FN4",
+     "Tutti e 4 come i prospetti (la L.10 ne riporta 2)"),
+    ("F7", "Primo", "S", "Corridoio comune", "Finestra 2 ante", 1.30, 1.40, 1, "Uw ≤ 1,58", "FN6",
+     "Misura dei prospetti (nella L.10 1,40 x 1,40)"),
     ("P1", "Primo", "N", "Ingresso corridoio comune (da scala esterna)", "Portoncino d'ingresso", 1.30, 2.40, 1,
-     "U ≤ 1,66", "PR2", "! Nella relazione L.10 la porta è di 1,89 m² (circa 0,90 x 2,10)"),
+     "U ≤ 1,66", "PR2", "Misura dei prospetti (nella L.10 circa 0,90 x 2,10)"),
     ("P2", "Primo", "-", "Ingressi alloggi dal corridoio", "Portoncino blindato", 0.90, 2.10, 4, "-", "(PR1)",
      "Proposta: nella relazione L.10 sono porte interne (PR1)"),
     ("P3", "Primo", "-", "Porte interne alloggi", "Porta interna in legno", 0.90, 2.10, 16, "-", "PR1",
@@ -179,18 +179,18 @@ def voci():
         Voce("C.01", "Isolamento termico a cappotto del piano primo (muro MR1 della relazione L.10)",
              "Sistema a cappotto ETICS certificato (ETA, UNI EN 13499/13500) sulle pareti esterne del piano "
              "primo riscaldato, sopra la muratura in blocchi P600 30x25x25: profilo di partenza in alluminio, "
-             "collante-rasante minerale, pannelli isolanti spessore 3 cm con conducibilità lambda ≤ 0,022 "
-             "W/mK (resistenza termica R ≥ 1,36 m²K/W, come scheda MR1, U parete = 0,276 W/m²K), tasselli "
+             "collante-rasante minerale, pannelli in EPS con grafite (polistirene grigio) per cappotto, "
+             "UNI EN 13163, spessore 5 cm, lambda ≤ 0,031 W/mK (resistenza R ≥ 1,61 m²K/W, maggiore di "
+             "quella della scheda MR1, R 1,36: la parete rispetta la relazione L.10 con margine), tasselli "
              "ad espansione a taglio termico (circa 6/m²), rasatura armata con rete in fibra di vetro "
              "alcali-resistente da 160 g/m², paraspigoli e gocciolatoi in PVC con rete, primer e finitura a "
              "spessore silossanica 1,2-1,5 mm nei colori della Tabella dei colori (2 azzurro cielo splendente, "
-             "3 rosa del tramonto, dove indicato nei prospetti). ATTENZIONE: lambda 0,022 si ottiene con "
-             "pannelli in poliuretano (PIR) o resine fenoliche; un normale polistirene EPS da 3 cm NON "
-             "raggiunge R 1,36. Se si usa EPS grafitato (lambda 0,031) serve spessore ≥ 5 cm.",
+             "3 rosa del tramonto, dove indicato nei prospetti). Non usare EPS bianco da 3 cm: non raggiunge "
+             "la resistenza della relazione.",
              "m²", capp),
         Voce("C.02", "Risvolti del cappotto su spalle e architravi",
              "Risvolto dell'isolamento su spalle e cielini dei vani finestra del piano primo con pannelli dello "
-             "stesso materiale di spessore ridotto (2 cm), compresi paraspigoli con rete e gocciolatoio "
+             "stesso materiale di spessore 2 cm (dove il telaio lo consente), compresi paraspigoli con rete e gocciolatoio "
              "sull'architrave, rasatura armata e finitura come la facciata.",
              "m", risvolti),
         Voce("C.03", "Intonaco esterno tradizionale (piano terra, timpani, pareti del cantinato sui cortili)",
@@ -232,7 +232,7 @@ def voci():
         Voce("C.07", "Davanzali in pietra",
              "Davanzali in pietra lavica dell'Etna (o marmo, a scelta della D.L.) spessore 3 cm, levigati, con "
              "gocciolatoio e pendenza verso l'esterno, profondità pari al muro finito (circa 0,38-0,40 m al "
-             "piano primo con cappotto) più 3 cm di sporgenza, lunghezza = luce del vano + 0,10 m; posati su "
+             "piano primo con cappotto da 5 cm) più 3 cm di sporgenza, lunghezza = luce del vano + 0,10 m; posati su "
              "malta con taglio termico sotto il davanzale al piano primo.",
              "m", [Riga(f"{s} - {I[s][4]} luce {I[s][5]:.2f}".replace(".", ","), I[s][7], round(I[s][5] + 0.10, 2))
                    for s in DAVANZALI], proposta=True),
@@ -297,8 +297,9 @@ def voci():
              "Finestre e porte-finestre in alluminio a taglio termico colore grigio (Tabella dei colori: "
              "infissi in alluminio colore grigio), a due ante o ad un'anta come nell'abaco, con vetrocamera "
              "basso-emissiva (la relazione L.10 indica vetrocamera a due intercapedini), Ug ≤ 1,4 W/m²K e "
-             "trasmittanza del serramento Uw non superiore ai valori delle schede FN1-FN7 (1,58-1,65 W/m²K; "
-             "limite di legge 2,0), fattore solare circa 0,67; vetri stratificati di sicurezza nelle "
+             "trasmittanza del serramento Uw ≤ 1,58 W/m²K per TUTTI i serramenti (il valore più severo delle "
+             "schede FN1-FN7, così ogni infisso è almeno buono come nella relazione L.10 qualunque sia la "
+             "misura), fattore solare circa 0,67; vetri stratificati di sicurezza nelle "
              "porte-finestre; guarnizioni, ferramenta, controtelaio coibentato e posa a regola d'arte con "
              "nastri sigillanti (posa qualificata UNI 11673). Il fornitore deve consegnare la dichiarazione "
              "di prestazione con il valore Uw di ogni tipo.",
@@ -360,10 +361,9 @@ def voci():
              ]),
         Voce("E.05", "Sottofondo isolante in argilla espansa sul solaio verso il deposito (scheda SL2)",
              "Strato di argilla espansa LECA spessore 5 cm sul solaio del piano primo (verso il deposito non "
-             "riscaldato), livellato e consolidato, per il passaggio degli impianti. NB: la relazione L.10 "
-             "attribuisce a questo strato lambda 0,030 W/mK (R = 1,667 m²K/W); verificare sulla scheda del "
-             "prodotto che lo strato scelto dia questa resistenza (l'argilla espansa sfusa comune è molto "
-             "meno isolante), altrimenti usare un pannello isolante di resistenza equivalente.",
+             "riscaldato), livellato e consolidato, per il passaggio degli impianti. L'isolamento che la "
+             "relazione L.10 attribuisce a questo strato è integrato dal cappotto sotto il solaio, nel "
+             "deposito (voce F.03): così l'altezza netta degli alloggi (2,70 m) non cambia.",
              "m²", [Riga("superficie netta del piano primo (schede vano L.10)", 1, SUP_UTILE)]),
         Voce("E.06", "Materassino anticalpestio CALPESTOP LECA 3 mm (scheda SL2)",
              "Materassino acustico anticalpestio spessore 3 mm con sormonti nastrati e fascia perimetrale "
@@ -397,16 +397,25 @@ def voci():
     ]))
 
     # ---------------------------------------------------------------- F. solaio del sottotetto
-    cap.append(Capitolo("F", "SOLAIO DEL SOTTOTETTO (verso il sottotetto non riscaldato)", [
-        Voce("F.01", "Sottofondo isolante in argilla espansa sul solaio del sottotetto",
-             "Come voce E.05, sul solaio tra gli alloggi e il sottotetto: la relazione L.10 considera per "
-             "questo solaio la stessa stratigrafia (U = 0,60 W/m²K verificata). Senza questo strato la "
-             "verifica non è rispettata.",
+    cap.append(Capitolo("F", "ISOLAMENTO DEI SOLAI (verso sottotetto e deposito non riscaldati)", [
+        Voce("F.01", "Isolamento del solaio del sottotetto con pannelli in EPS con grafite 6 cm",
+             "Pannelli in EPS con grafite UNI EN 13163, lambda ≤ 0,031 W/mK, spessore 6 cm (R ≥ 1,94 m²K/W), "
+             "posati a giunti sfalsati sull'estradosso del solaio tra gli alloggi e il sottotetto, con telo "
+             "in polietilene sopra i pannelli. Sostituisce lo strato di argilla espansa della relazione L.10 "
+             "(lì R 1,667 con lambda 0,030, valore che l'argilla espansa reale non raggiunge): il solaio "
+             "isola più di quanto calcolato nella relazione.",
              "m²", [Riga("superficie sopra gli alloggi e il corridoio (schede vano L.10)", 1, SUP_UTILE)]),
         Voce("F.02", "Massetto LECAMIX FACILE spessore 5 cm sul solaio del sottotetto",
-             "Come voce E.07. Il pavimento del sottotetto è facoltativo (incide in modo trascurabile sulla "
-             "trasmittanza).",
+             "Come voce E.07, gettato sopra i pannelli della voce F.01 (massetto galleggiante) per renderli "
+             "calpestabili. Il pavimento del sottotetto non è previsto.",
              "m²", [Riga("superficie sopra gli alloggi e il corridoio", 1, SUP_UTILE)]),
+        Voce("F.03", "Cappotto all'intradosso del solaio tra deposito e alloggi (EPS con grafite 4 cm)",
+             "Sul soffitto del deposito (sotto gli alloggi): pannelli in EPS con grafite UNI EN 13163, lambda "
+             "≤ 0,031 W/mK, spessore 4 cm (R ≥ 1,29 m²K/W), incollati e tassellati, rasatura armata con rete "
+             "in fibra di vetro e finitura pronta per la tinteggiatura (voce G.03). Con l'argilla espansa "
+             "reale della voce E.05 (circa 0,55 m²K/W) la resistenza totale è circa 1,84 m²K/W, maggiore di "
+             "quella della relazione L.10 (1,667): la verifica del solaio è rispettata.",
+             "m²", [Riga("soffitto del deposito 24,40 x 17,10", 1, 24.40, 17.10)]),
     ]))
 
     # ---------------------------------------------------------------- G. deposito e cantinato
@@ -417,7 +426,6 @@ def voci():
                  riga_apertura("F10"),
                  riga_apertura("P4"),
                  Riga("deposito, 5 pilastri interni: 4 x 0,40 x 4,00", 5, 1.60, None, 4.00),
-                 Riga("deposito, soffitto", 1, DEP[0], DEP[1]),
                  Riga("cantinato, pareti: perimetro 83,00 x 3,00", 1, PER, None, 3.00),
                  riga_apertura("P6"),
                  Riga("cantinato, 5 pilastri interni: 4 x 0,40 x 3,00", 5, 1.60, None, 3.00),
@@ -434,7 +442,8 @@ def voci():
              "m²", g02, proposta=True),
         Voce("G.03", "Tinteggiatura di deposito e cantinato",
              "Fissativo e due mani di idropittura traspirante bianca sulle superfici della voce G.02.",
-             "m²", [Riga(r.descr, r.par, r.lung, r.larg, r.h) for r in g02], proposta=True),
+             "m²", [Riga(r.descr, r.par, r.lung, r.larg, r.h) for r in g02]
+                   + [Riga("deposito, soffitto (sulla rasatura della voce F.03)", 1, DEP[0], DEP[1])], proposta=True),
         Voce("G.04", "Massetto e pavimento di deposito e cantinato",
              "Massetto in sabbia e cemento spessore 5-6 cm con rete elettrosaldata e pavimento in gres "
              "porcellanato per uso commerciale/industriale (o pavimento in calcestruzzo con spolvero al "
@@ -469,7 +478,7 @@ def voci():
     ]))
 
     # ---------------------------------------------------------------- I. impianti
-    cap.append(Capitolo("I", "IMPIANTI (con progetto e dichiarazione di conformita' DM 37/2008)", [
+    cap.append(Capitolo("I", "IMPIANTI (con progetto e dichiarazione di conformità DM 37/2008)", [
         Voce("I.01", "Impianto elettrico degli alloggi",
              "Impianto elettrico sottotraccia conforme alla norma CEI 64-8 (livello 1 di prestazione, "
              "dotazioni minime di punti luce, prese e circuiti in base alla superficie dell'alloggio), quadro "
@@ -495,7 +504,7 @@ def voci():
              "Impianto idrico e di scarico, vaso, lavabo e rubinetterie per il W.C. del piano terra.",
              "a corpo", [Riga("1 W.C.", 1)], proposta=True),
         Voce("I.06", "Generatore di calore a pompa di calore (relazione L.10)",
-             "Pompa di calore aria-acqua IMMERGAS Magis PRO 8 kW (o equivalente di pari COP 4,08), unita' "
+             "Pompa di calore aria-acqua IMMERGAS Magis PRO 8 kW (o equivalente di pari COP 4,08), unità "
              "esterna su staffe o basamento antivibrante, collegamenti idraulici ed elettrici, vaso di "
              "espansione, defangatore, messa in servizio.",
              "cad", [Riga("come relazione L.10 (vedi nota sugli alloggi)", 1)]),
@@ -511,9 +520,9 @@ def voci():
              "contabilizzazione diretta con contatori di calore), cronotermostato per alloggio.",
              "a corpo", [Riga("intero edificio", 1)]),
         Voce("I.09", "Produzione di acqua calda sanitaria",
-             "Bollitore a pompa di calore da 100 litri per ogni alloggio (oppure produzione dalla pompa di "
-             "calore con bollitore, secondo il progetto dell'impianto). La relazione L.10 non la definisce "
-             "(impianto ACS 'fittizio').",
+             "Scaldacqua a pompa di calore da 100 litri per ogni alloggio, classe energetica A+, installato "
+             "nella lavanderia, con collegamenti idraulici ed elettrici e scarico della condensa. La relazione "
+             "L.10 non progetta l'acqua calda (impianto 'fittizio'): soluzione scelta per il computo.",
              "cad", [Riga("4 alloggi", 4)], proposta=True),
         Voce("I.10", "Impianto fotovoltaico 9 kW (relazione L.10)",
              "Impianto fotovoltaico connesso alla rete, moduli in silicio monocristallino integrati sulla "
@@ -556,32 +565,37 @@ NOTE = [
      "Copertura misurata in falda (proiezione orizzontale x 1,0595 per la pendenza del 35%)."),
     ("Prima dell'ordine", "Il fabbricato è al rustico: tutte le misure di infissi, davanzali, soglie e "
      "ringhiere vanno verificate sui vani murari reali prima degli ordini."),
-    ("!Infissi: progetto e L.10 non coincidono", "Nella relazione L.10 alcune finestre hanno misure diverse dai "
-     "prospetti di progetto: cucina all. 3 3,20 x 1,40 (prospetto 3,00 x 1,40); cucina all. 2 2,70 x 2,40 "
-     "(prospetto 2,00 x 2,40); corridoio 1,40 x 1,40 (prospetto 1,30 x 1,40); ingresso comune circa 0,90 x 2,10 "
-     "(prospetto 1,30 x 2,40); mancano le finestre dei W.C. degli alloggi 3 e 4. Il computo segue i prospetti. "
-     "A fine lavori la relazione L.10 / APE va allineata a quanto realmente posato."),
-    ("!Cappotto lambda 0,022", "La scheda MR1 descrive 'polistirene espanso' ma usa lambda 0,022 W/mK, valore "
-     "che il polistirene non raggiunge (EPS 0,031-0,036). Per rispettare la relazione servono pannelli PIR o "
-     "fenolici da 3 cm, oppure un isolante di resistenza almeno uguale (R ≥ 1,36 m²K/W, es. EPS grafitato "
-     "da 5 cm): in questo caso controllare risvolti, davanzali e profili di partenza."),
-    ("!Argilla espansa lambda 0,030", "Le schede SL1/SL2 attribuiscono all'argilla espansa LECA lambda 0,030 "
-     "W/mK (R 1,667 m²K/W per 5 cm). Verificare il prodotto: se lo strato reale isola meno, la verifica dei "
-     "solai non è rispettata e serve un isolante equivalente."),
+    ("Infissi: misure dei prospetti", "In 5 punti la relazione L.10 ha misure diverse dai prospetti (cucina "
+     "all. 2 2,70 x 2,40 invece di 2,00; cucina all. 3 3,20 invece di 3,00; corridoio 1,40 invece di 1,30; "
+     "ingresso comune 0,90 x 2,10 invece di 1,30 x 2,40) e non riporta le finestre dei W.C. degli alloggi 3 e "
+     "4. Scelta: si seguono i prospetti, cioè il progetto approvato e i vani già costruiti. La superficie "
+     "vetrata totale è praticamente la stessa (+0,14 m²) e tutti i serramenti hanno Uw ≤ 1,58, il valore "
+     "più severo delle schede: la prestazione della relazione è rispettata."),
+    ("Cappotto", "La scheda MR1 indica 'polistirene' 3 cm con lambda 0,022, valore che il polistirene non "
+     "raggiunge. Scelta: EPS con grafite 5 cm (lambda 0,031, R 1,61 contro 1,36 della relazione): materiale "
+     "comune e certificato per cappotto, la parete isola più del calcolo."),
+    ("Argilla espansa dei solai", "Le schede SL1 e SL2 danno all'argilla espansa lambda 0,030, mentre quella "
+     "reale è circa 0,09. Scelta: sul solaio del sottotetto EPS con grafite 6 cm al posto dell'argilla "
+     "(voce F.01); sul solaio verso il deposito l'argilla resta per gli impianti e si aggiunge un cappotto "
+     "di 4 cm sul soffitto del deposito (voce F.03), senza ridurre l'altezza degli alloggi. Entrambi i solai "
+     "isolano più del calcolo."),
+    ("Relazione L.10 a fine lavori", "Le tre scelte migliorano tutte le prestazioni della relazione. A fine "
+     "lavori la relazione aggiornata e l'APE si fanno con questi strati e con le misure reali degli infissi."),
     ("Proposte (in giallo)", "Voci o dati non indicati negli elaborati: numero dei pluviali, materiale di "
      "davanzali e soglie, portoncini blindati, altezze dei rivestimenti di W.C. e cucine. Da confermare."),
-    ("!Impianto termico: 1 o 4 alloggi?", "La relazione L.10 calcola l'edificio come 1 unita' immobiliare con un "
-     "solo generatore (pompa di calore 8 kW) e 'nessun sistema di regolazione', ma gli alloggi sono 4. Va chiarito "
-     "con il progettista degli impianti se l'impianto e' centralizzato (con contatori di calore, come dice la "
-     "relazione) o autonomo (4 pompe di calore): cambia le voci I.06-I.09. Le valvole termostatiche (regolazione "
-     "per ambiente) sono richieste per i nuovi impianti: sono incluse nella voce I.07."),
-    ("!Acqua calda sanitaria", "Nella relazione L.10 l'impianto ACS e' 'fittizio': il sistema reale va deciso "
-     "(voce I.09 proposta)."),
+    ("Impianto termico", "La relazione L.10 calcola l'edificio come una sola unità, con una pompa di calore "
+     "da 8 kW e 'nessun sistema di regolazione', ma gli alloggi sono 4. Scelta: si tiene l'impianto della "
+     "relazione (una pompa di calore centralizzata, voce I.06) con contabilizzazione del calore per ogni "
+     "alloggio (voce I.08) e valvole termostatiche su ogni radiatore (voce I.07), obbligatorie quando un "
+     "impianto centralizzato serve più unità."),
+    ("Acqua calda sanitaria", "Nella relazione L.10 l'impianto dell'acqua calda è 'fittizio', cioè non "
+     "progettato. Scelta: uno scaldacqua a pompa di calore da 100 litri per alloggio (voce I.09), "
+     "indipendente dal riscaldamento e semplice da contabilizzare."),
     ("Obblighi inclusi", "Linea vita in copertura (normativa regionale siciliana sulle cadute dall'alto), "
      "fotovoltaico 9 kWp (relazione L.10), infrastruttura in fibra ottica (art. 135-bis DPR 380/2001), "
-     "dichiarazioni di conformita' degli impianti (DM 37/2008)."),
+     "dichiarazioni di conformità degli impianti (DM 37/2008)."),
     ("Esclusi dal computo", "Arredi ed elettrodomestici; oneri degli enti per gli allacci; progettazione degli "
-     "impianti, direzione lavori, sicurezza (PSC) e pratiche; recinzione (gia' esistente); oscuranti e "
+     "impianti, direzione lavori, sicurezza (PSC) e pratiche; recinzione (già esistente); oscuranti e "
      "zanzariere (non previsti nei prospetti); finiture della scala interna tra cantinato e piano terra, se "
      "presente (non leggibile con certezza dalle tavole)."),
 ]

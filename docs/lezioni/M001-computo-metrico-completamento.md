@@ -51,3 +51,21 @@ cliente) e `scrivi_computo` che rifiuta codici ripetuti e voci senza misure.
   pulizia finale e smaltimento. Ciò che non è nei grafici o nella L.10 va in giallo come proposta.
 - Incoerenze della L.10 da segnalare in nota: numero di unità (1 contro 4 alloggi), regolazione assente,
   ACS "fittizia".
+
+## Terzo giro: le incoerenze si RISOLVONO, non si segnalano soltanto
+L'utente: "il progetto non l'abbiamo fatto noi, dobbiamo arrangiarci". Quando la relazione L.10 o i grafici
+hanno errori, il computo deve dare ai muratori una scelta tecnica precisa e motivata, che rispetti (o migliori)
+le prestazioni della relazione. Regola: stessa resistenza termica o maggiore, senza ridurre le altezze
+utili, con materiali comuni in zona. Casi M001:
+- infissi diversi tra prospetti e L.10: si seguono i prospetti (vani già costruiti); un solo requisito Uw
+  pari al valore più severo delle schede; controllo che la superficie vetrata totale sia simile;
+- cappotto con lambda impossibile (polistirene 0,022): EPS con grafite di spessore tale che R ≥ R della scheda
+  (3 cm → 5 cm); aggiornare davanzali e risvolti;
+- argilla espansa con lambda 0,030 (reale circa 0,09): sottotetto → pannelli EPS al posto dell'argilla;
+  solaio sopra un locale non riscaldato → argilla per gli impianti + cappotto all'intradosso del locale
+  sotto (l'altezza netta degli alloggi, 2,70 m, non lo permette sopra). Togliere l'intonaco del soffitto
+  sostituito dalla rasatura del cappotto;
+- impianto calcolato come 1 unità ma con 4 alloggi: centralizzato + contabilizzazione + valvole
+  termostatiche; ACS "fittizia": scaldacqua a pompa di calore per alloggio.
+Le note diventano "Scelta: ...", non più gialle; resta una nota: relazione L.10 e APE a fine lavori con
+gli strati reali. In giallo restano solo le proposte non presenti negli elaborati.
