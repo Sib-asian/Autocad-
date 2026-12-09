@@ -35,3 +35,20 @@ parti nascoste → pianta, prospetti, sezioni con ezdxf → impaginazione → DW
 Dettagli: `docs/superpowers/specs/2026-11-24-rilievo-tavole-design.md`. Guida: `docs/guida/`.
 
 Font Caveat (scrittura a mano del banco di prova): SIL Open Font License, `assets/fonts/OFL-Caveat.txt`.
+
+## Pack AutoCAD in Python (prodotto a pagamento, separato)
+
+Se ti servono solo le 11 automazioni rapide sui DXF — pulizia disegno,
+superfici dei vani con CSV, tavola con cartiglio e viewport in scala
+1:50, computo blocchi e lunghezze, standardizzazione layer, verifica
+del disegno, scheda di sintesi, chiusura dei contorni quasi-chiusi,
+controllo di consegna GO/NO-GO, verifica delle quote scritte rispetto alle misure reali e lavoro in lotto su una cartella —
+c'è un piccolo pack a pagamento, pronto all'uso, con pianta di esempio
+(5 vani, 70 m²), 13 sottocomandi e 50 test automatici: 19 €, pagamento unico.
+
+https://francesco670.gumroad.com/l/pack-autocad-in-python-v2
+
+Limiti onesti: lavora solo su file DXF (guida alla conversione inclusa),
+non è un plugin dentro AutoCAD e la viewport non è stata provata in
+AutoCAD vero. C'è anche una versione gratuita che fa solo la pulizia,
+per provarlo prima di comprare.
