@@ -12,7 +12,7 @@ from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(QUI.parents[2]))
-from rilievo.computo import Capitolo, Computo, Infisso, Riga, Voce, scrivi_computo  # noqa: E402
+from rilievo.computo import Capitolo, Computo, Infisso, Riga, Voce, scrivi_computo, scrivi_word  # noqa: E402
 
 # ---------------------------------------------------------------- misure di base (metri)
 L, B = 25.00, 17.70            # pianta (Tav. 2: 25,00 x 17,70)
@@ -137,6 +137,16 @@ def voci():
              "protezione dei bordi inclinati delle falde sui timpani est e ovest, fissate con viti inox e "
              "sigillate.",
              "m", [Riga("4 bordi inclinati: 9,20 x coeff. 35%", 4, COP_PROJ, None, K35)]),
+        Voce("B.08", "Linea vita sulla copertura",
+             "Sistema di ancoraggio permanente anticaduta conforme a UNI EN 795 e UNI 11578 (obbligatorio in "
+             "Sicilia per le coperture nuove: D.A. 5 settembre 2012 sulle cadute dall'alto): linea flessibile "
+             "in fune inox sul colmo con ancoraggi di estremita' e intermedi fissati al solaio in c.a., "
+             "assorbitore di energia, cartello e fascicolo con elaborato tecnico della copertura, collaudo.",
+             "m", [Riga("linea sul colmo", 1, COP_L)]),
+        Voce("B.09", "Passaggi in copertura per sfiati e tubazioni",
+             "Tegole di aerazione/passaggio in laterizio con raccordo a tenuta per le ventilazioni primarie "
+             "delle colonne di scarico e per i passaggi dell'impianto fotovoltaico.",
+             "cad", [Riga("una per alloggio + una per l'impianto fotovoltaico", 5)], proposta=True),
     ]))
 
     # ---------------------------------------------------------------- C. facciate
@@ -245,6 +255,34 @@ def voci():
                  Riga("balcone est: 10,50 + 2 x 2,50", 1, 15.50),
                  Riga("rampa scala esterna nord: radice(6,00² + 4,26²)", 1, 7.36),
              ]),
+        Voce("C.10", "Impermeabilizzazione e pavimento dei balconi",
+             "Massetto delle pendenze (min. 1,5%) verso i bocchettoni/doccioni, impermeabilizzazione cementizia "
+             "bicomponente elastica armata con rete e bandelle sugli angoli e sotto la soglia, pavimento in gres "
+             "porcellanato per esterni antigelivo e antiscivolo (R11) posato con adesivo C2S1, zoccolino "
+             "battiscopa e doccioni/bocchettoni di scarico.",
+             "m²", [
+                 Riga("balconi lato sud: 9,85 x 1,30", 2, 9.85, None, 1.30),
+                 Riga("balcone lato nord (ovest): 9,35 x 1,30", 1, 9.35, None, 1.30),
+                 Riga("pianerottolo scala esterna nord: 2,60 x 2,00", 1, 2.60, None, 2.00),
+                 Riga("balcone lato nord (est): 4,10 x 1,30", 1, 4.10, None, 1.30),
+                 Riga("balcone lato est: 10,50 x 2,50", 1, 10.50, None, 2.50),
+             ]),
+        Voce("C.11", "Parapetti dei cortili del cantinato e ringhiere delle rampe",
+             "Ringhiere in ferro zincato e verniciato bianco sporco come la voce C.09, altezza 1,00 m, sul "
+             "bordo dei cortili nord e sud del cantinato e sul lato libero delle 4 rampe che scendono al "
+             "cantinato (misure lette sui prospetti, da verificare).",
+             "m", [
+                 Riga("bordo dei cortili nord e sud: (24,14 - 2 x 1,20 di attacco delle rampe)", 2, 21.74),
+                 Riga("4 rampe: radice(5,00² + 3,26²)", 4, 5.97),
+             ]),
+        Voce("C.12", "Rivestimento delle scale esterne",
+             "Pedate (sp. 3 cm, con toro) e alzate (sp. 2 cm) in pietra lavica dell'Etna bocciardata "
+             "antiscivolo, posate su malta, compresi pianerottoli e zoccolino. Numero dei gradini ricavato "
+             "dalle altezze di progetto (alzata circa 17-19 cm), da verificare sulle scale realizzate.",
+             "m", [
+                 Riga("scala nord al piano primo: 24 gradini x larghezza 1,20", 24, 1.20),
+                 Riga("4 rampe dei cortili del cantinato: 18 gradini x 1,20", 4 * 18, 1.20),
+             ], proposta=True),
     ]))
 
     # ---------------------------------------------------------------- D. infissi
@@ -370,6 +408,137 @@ def voci():
              "trasmittanza).",
              "m²", [Riga("superficie sopra gli alloggi e il corridoio", 1, SUP_UTILE)]),
     ]))
+
+    # ---------------------------------------------------------------- G. deposito e cantinato
+    DEP = (24.40, 17.10)       # vano netto del deposito e del cantinato (25,00 x 17,70 meno i muri)
+    PER = 2 * (DEP[0] + DEP[1])
+    g02 = [Riga("deposito, pareti: perimetro 83,00 x 4,00", 1, PER, None, 4.00),
+                 riga_apertura("F9", prosp="vani > 4 m²"),
+                 riga_apertura("F10"),
+                 riga_apertura("P4"),
+                 Riga("deposito, 5 pilastri interni: 4 x 0,40 x 4,00", 5, 1.60, None, 4.00),
+                 Riga("deposito, soffitto", 1, DEP[0], DEP[1]),
+                 Riga("cantinato, pareti: perimetro 83,00 x 3,00", 1, PER, None, 3.00),
+                 riga_apertura("P6"),
+                 Riga("cantinato, 5 pilastri interni: 4 x 0,40 x 3,00", 5, 1.60, None, 3.00),
+                 Riga("cantinato, soffitto", 1, DEP[0], DEP[1])]
+    cap.append(Capitolo("G", "PIANO TERRA (DEPOSITO) E CANTINATO", [
+        Voce("G.01", "Tramezzi del W.C. e del ripostiglio del deposito",
+             "Tramezzi in laterizio forato da 8 cm come voce E.01, fino al solaio (h 4,00 m), per W.C., "
+             "antibagno e ripostiglio indicati nella pianta del piano terra.",
+             "m²", [Riga("sviluppo circa 10,76 m (pianta piano terra) x 4,00", 1, 10.76, None, 4.00)],
+             proposta=True),
+        Voce("G.02", "Intonaco interno di deposito e cantinato",
+             "Intonaco civile per interni con malta di calce e cemento (rinzaffo aggrappante sul c.a.), "
+             "su pareti, pilastri e soffitti.",
+             "m²", g02, proposta=True),
+        Voce("G.03", "Tinteggiatura di deposito e cantinato",
+             "Fissativo e due mani di idropittura traspirante bianca sulle superfici della voce G.02.",
+             "m²", [Riga(r.descr, r.par, r.lung, r.larg, r.h) for r in g02], proposta=True),
+        Voce("G.04", "Massetto e pavimento di deposito e cantinato",
+             "Massetto in sabbia e cemento spessore 5-6 cm con rete elettrosaldata e pavimento in gres "
+             "porcellanato per uso commerciale/industriale (o pavimento in calcestruzzo con spolvero al "
+             "quarzo, a scelta della D.L.), compreso battiscopa.",
+             "m²", [Riga("deposito", 1, DEP[0], DEP[1]), Riga("cantinato", 1, DEP[0], DEP[1])], proposta=True),
+        Voce("G.05", "Rivestimento del W.C. del deposito",
+             "Rivestimento in piastrelle di ceramica, altezza 2,20 m, come voce E.11.",
+             "m²", [Riga("W.C. 1,68 x 1,70: perimetro 6,76 x 2,20", 1, 6.76, None, 2.20),
+                    Riga("a dedurre porta 0,80 x 2,10", -1, 0.80, None, 2.10)], proposta=True),
+    ]))
+
+    # ---------------------------------------------------------------- H. sistemazioni esterne
+    cap.append(Capitolo("H", "SISTEMAZIONI ESTERNE", [
+        Voce("H.01", "Pavimentazione dell'area a parcheggio (Tav. 2)",
+             "Scavo di sbancamento per 30 cm, sottofondo in misto granulare stabilizzato compattato "
+             "(sp. 25 cm), pavimentazione in masselli autobloccanti di calcestruzzo sp. 8 cm su letto di "
+             "sabbia (o conglomerato bituminoso binder + tappetino, a scelta della D.L.), cordoli e pendenze "
+             "verso le caditoie. Superficie della verifica parcheggi della Tav. 2.",
+             "m²", [Riga("28,00 x 4,95", 1, 28.00, None, 4.95), Riga("13,20 x 9,00", 1, 13.20, None, 9.00),
+                    Riga("16,00 x 5,00", 1, 16.00, None, 5.00)], proposta=True),
+        Voce("H.02", "Marciapiedi sui lati est e ovest",
+             "Pavimento in pietra lavica o gres per esterni antiscivolo su massetto delle pendenze, sulle "
+             "solette che coprono le intercapedini a est (2,45 m) e a ovest (1,30 m) (Tav. 7, sezione A-A).",
+             "m²", [Riga("lato ovest: 17,70 x 1,30", 1, B, None, 1.30),
+                    Riga("lato est: 17,70 x 2,45", 1, B, None, 2.45)], proposta=True),
+        Voce("H.03", "Reti esterne di scarico e allacci",
+             "Rete delle acque nere e delle acque bianche (pluviali, caditoie) in PVC SN8, pozzetti "
+             "d'ispezione e sifone tipo Firenze, allaccio alla fognatura comunale e all'acquedotto, "
+             "predisposizione degli allacci elettrici e del contatore gas/acqua secondo gli enti gestori "
+             "(oneri degli enti esclusi).",
+             "a corpo", [Riga("intero edificio", 1)]),
+    ]))
+
+    # ---------------------------------------------------------------- I. impianti
+    cap.append(Capitolo("I", "IMPIANTI (con progetto e dichiarazione di conformita' DM 37/2008)", [
+        Voce("I.01", "Impianto elettrico degli alloggi",
+             "Impianto elettrico sottotraccia conforme alla norma CEI 64-8 (livello 1 di prestazione, "
+             "dotazioni minime di punti luce, prese e circuiti in base alla superficie dell'alloggio), quadro "
+             "d'appartamento con differenziali e magnetotermici, linee dal contatore, impianto di terra "
+             "collegato al dispersore, predisposizione per piano cottura a induzione e per la pompa di calore.",
+             "cad", [Riga("4 alloggi", 4)]),
+        Voce("I.02", "Impianto elettrico delle parti comuni, del deposito e del cantinato",
+             "Illuminazione del corridoio comune, della scala esterna e delle parti esterne con crepuscolare, "
+             "lampade di emergenza, impianto del deposito e del cantinato con quadro dedicato, "
+             "dispersore di terra e collegamenti equipotenziali, vano contatori.",
+             "a corpo", [Riga("intero edificio", 1)]),
+        Voce("I.03", "Impianto idrico-sanitario e di scarico degli alloggi",
+             "Distribuzione acqua fredda e calda in multistrato coibentato con collettore e valvole d'arresto "
+             "per W.C., cucina e lavanderia; scarichi in polipropilene/PE silenziato fino alle colonne, colonne "
+             "con ventilazione primaria in copertura, attacchi lavatrice e lavastoviglie.",
+             "cad", [Riga("4 alloggi", 4)]),
+        Voce("I.04", "Apparecchi sanitari degli alloggi",
+             "Per ogni alloggio: vaso e bidet sospesi o a terra in vitreous-china con cassetta a doppio "
+             "scarico, lavabo nel bagno e nell'antibagno, piatto doccia 80 x 100 con box, rubinetterie "
+             "monocomando; lavatoio nella lavanderia.",
+             "cad", [Riga("4 alloggi", 4)], proposta=True),
+        Voce("I.05", "W.C. del deposito: impianto e sanitari",
+             "Impianto idrico e di scarico, vaso, lavabo e rubinetterie per il W.C. del piano terra.",
+             "a corpo", [Riga("1 W.C.", 1)], proposta=True),
+        Voce("I.06", "Generatore di calore a pompa di calore (relazione L.10)",
+             "Pompa di calore aria-acqua IMMERGAS Magis PRO 8 kW (o equivalente di pari COP 4,08), unita' "
+             "esterna su staffe o basamento antivibrante, collegamenti idraulici ed elettrici, vaso di "
+             "espansione, defangatore, messa in servizio.",
+             "cad", [Riga("come relazione L.10 (vedi nota sugli alloggi)", 1)]),
+        Voce("I.07", "Radiatori",
+             "Radiatori in alluminio (potenza nominale di riferimento 1.500 W come relazione L.10, da "
+             "dimensionare locale per locale sul carico termico delle schede vano), con valvola "
+             "termostatica, detentore e valvolina di sfogo; scaldasalviette nei W.C.",
+             "cad", [Riga("letti 6, soggiorni 3, cucine 4, corridoio 1", 14),
+                     Riga("scaldasalviette nei W.C.", 4)], proposta=True),
+        Voce("I.08", "Distribuzione dell'impianto termico e contabilizzazione",
+             "Tubazioni in multistrato coibentato (DPR 412/93) dal generatore ai collettori di alloggio e ai "
+             "radiatori, cassette collettori, contatori di calore per ogni alloggio (relazione L.10: "
+             "contabilizzazione diretta con contatori di calore), cronotermostato per alloggio.",
+             "a corpo", [Riga("intero edificio", 1)]),
+        Voce("I.09", "Produzione di acqua calda sanitaria",
+             "Bollitore a pompa di calore da 100 litri per ogni alloggio (oppure produzione dalla pompa di "
+             "calore con bollitore, secondo il progetto dell'impianto). La relazione L.10 non la definisce "
+             "(impianto ACS 'fittizio').",
+             "cad", [Riga("4 alloggi", 4)], proposta=True),
+        Voce("I.10", "Impianto fotovoltaico 9 kW (relazione L.10)",
+             "Impianto fotovoltaico connesso alla rete, moduli in silicio monocristallino integrati sulla "
+             "falda sud (inclinazione 35%), potenza 9,00 kWp (obbligo P = S/50 con S = 450 m²), inverter, "
+             "quadri di campo e di protezione, strutture di fissaggio sulla copertura, pratica di "
+             "connessione.",
+             "kWp", [Riga("potenza di picco", 1, 9.00)]),
+        Voce("I.11", "Citofono, TV e infrastruttura in fibra ottica",
+             "Videocitofono con pulsantiera all'ingresso, impianto TV terrestre e satellitare centralizzato, "
+             "infrastruttura fisica multiservizio passiva con punto di accesso per la fibra ottica "
+             "(obbligatoria: art. 135-bis DPR 380/2001).",
+             "a corpo", [Riga("intero edificio", 1)]),
+        Voce("I.12", "Assistenze murarie agli impianti",
+             "Tracce, fori, passaggi, ripristini e chiusure per tutti gli impianti, fissaggio delle cassette "
+             "e dei collettori, trasporto e scarico dei materiali.",
+             "a corpo", [Riga("intero edificio", 1)]),
+    ]))
+
+    # ---------------------------------------------------------------- L. varie
+    cap.append(Capitolo("L", "VARIE", [
+        Voce("L.01", "Pulizia finale e smaltimento dei rifiuti",
+             "Pulizia generale di fine lavori (vetri, pavimenti, aree esterne) e conferimento dei rifiuti di "
+             "cantiere a impianto autorizzato, con formulari.",
+             "a corpo", [Riga("intero cantiere", 1)]),
+    ]))
     return cap
 
 
@@ -401,10 +570,20 @@ NOTE = [
      "solai non è rispettata e serve un isolante equivalente."),
     ("Proposte (in giallo)", "Voci o dati non indicati negli elaborati: numero dei pluviali, materiale di "
      "davanzali e soglie, portoncini blindati, altezze dei rivestimenti di W.C. e cucine. Da confermare."),
-    ("Esclusi dal computo", "Impianti (elettrico, idrico-sanitario, scarichi, riscaldamento con pompa di calore "
-     "e radiatori, fotovoltaico 9 kW, solare termico) e apparecchi sanitari; finiture interne di deposito, "
-     "cantinato e vano scala; rivestimento della scala esterna; parapetti dei cortili del cantinato; "
-     "sistemazioni esterne e recinzioni; oscuranti (non previsti nei prospetti)."),
+    ("!Impianto termico: 1 o 4 alloggi?", "La relazione L.10 calcola l'edificio come 1 unita' immobiliare con un "
+     "solo generatore (pompa di calore 8 kW) e 'nessun sistema di regolazione', ma gli alloggi sono 4. Va chiarito "
+     "con il progettista degli impianti se l'impianto e' centralizzato (con contatori di calore, come dice la "
+     "relazione) o autonomo (4 pompe di calore): cambia le voci I.06-I.09. Le valvole termostatiche (regolazione "
+     "per ambiente) sono richieste per i nuovi impianti: sono incluse nella voce I.07."),
+    ("!Acqua calda sanitaria", "Nella relazione L.10 l'impianto ACS e' 'fittizio': il sistema reale va deciso "
+     "(voce I.09 proposta)."),
+    ("Obblighi inclusi", "Linea vita in copertura (normativa regionale siciliana sulle cadute dall'alto), "
+     "fotovoltaico 9 kWp (relazione L.10), infrastruttura in fibra ottica (art. 135-bis DPR 380/2001), "
+     "dichiarazioni di conformita' degli impianti (DM 37/2008)."),
+    ("Esclusi dal computo", "Arredi ed elettrodomestici; oneri degli enti per gli allacci; progettazione degli "
+     "impianti, direzione lavori, sicurezza (PSC) e pratiche; recinzione (gia' esistente); oscuranti e "
+     "zanzariere (non previsti nei prospetti); finiture della scala interna tra cantinato e piano terra, se "
+     "presente (non leggibile con certezza dalle tavole)."),
 ]
 
 
@@ -414,7 +593,8 @@ def main() -> int:
     c = Computo(ints["titolo"], [tuple(x) for x in ints["righe"]], voci(), abaco(), NOTE)
     out = base / "output" / "computo_metrico_M001.xlsx"
     scrivi_computo(c, out)
-    print(out)
+    scrivi_word(c, out.with_suffix(".docx"))
+    print(out, out.with_suffix(".docx"))
     return 0
 
 

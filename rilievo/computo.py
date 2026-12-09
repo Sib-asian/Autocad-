@@ -313,3 +313,251 @@ def quantita(v: Voce) -> float:
                 p *= x
             tot += p
     return tot
+
+
+# ---------------------------------------------------------------------------------------- Word
+def _it(x: float, dec: int = 2) -> str:
+    s = f"{x:,.{dec}f}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _misura(x, intero: bool = False) -> str:
+    if x is None:
+        return ""
+    if intero and float(x).is_integer():
+        return str(int(x))
+    s = f"{x:.4f}".rstrip("0")
+    dec = max(2, len(s.split(".")[1]))
+    return _it(x, dec)
+
+
+def scrivi_word(c: Computo, percorso: str | Path) -> None:
+    """Lo stesso computo in Word: tabelle per capitolo, riepilogo, abaco degli infissi, note."""
+    from docx import Document
+    from docx.enum.section import WD_ORIENT
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt, RGBColor
+
+    doc = Document()
+    st = doc.styles["Normal"]
+    st.font.name = FONT
+    st.font.size = Pt(9)
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+    st.paragraph_format.space_after = Pt(0)
+    for lvl, size in ((1, 13), (2, 11)):
+        h = doc.styles[f"Heading {lvl}"]
+        h.font.name = FONT
+        h.font.size = Pt(size)
+        h.font.bold = True
+        h.font.color.rgb = RGBColor(0, 0, 0)
+        rf = h.element.rPr.rFonts
+        for att in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+            if rf.get(qn(att)) is not None:
+                del rf.attrib[qn(att)]
+        for att in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            rf.set(qn(att), FONT)
+        h.paragraph_format.space_before = Pt(10)
+        h.paragraph_format.space_after = Pt(4)
+        h.paragraph_format.keep_with_next = True
+    sez = doc.sections[0]
+    sez.page_width, sez.page_height = Cm(21), Cm(29.7)
+    sez.left_margin = sez.right_margin = Cm(1.6)
+    sez.top_margin = sez.bottom_margin = Cm(1.5)
+    pf = sez.footer.paragraphs[0]
+    pf.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    _campo_pagina(pf, OxmlElement, qn)
+
+    def ombra(cell, colore):
+        tcPr = cell._tc.get_or_add_tcPr()
+        sh = OxmlElement("w:shd")
+        sh.set(qn("w:val"), "clear")
+        sh.set(qn("w:color"), "auto")
+        sh.set(qn("w:fill"), colore)
+        tcPr.append(sh)
+
+    def scrivi(cell, testo, bold=False, italic=False, size=9, destra=False, colore=None):
+        p = cell.paragraphs[0]
+        r = p.add_run(testo)
+        r.bold, r.italic = bold, italic
+        r.font.size = Pt(size)
+        if destra:
+            p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        if colore:
+            ombra(cell, colore)
+        return p
+
+    def tabella(ncol, larghezze_cm, testata):
+        t = doc.add_table(rows=1, cols=ncol)
+        t.style = "Table Grid"
+        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        t.autofit = False
+        for i, (cell, w) in enumerate(zip(t.rows[0].cells, larghezze_cm)):
+            cell.width = Cm(w)
+            scrivi(cell, testata[i], bold=True, size=8, colore="E7E6E6")
+        _ripeti_testata(t.rows[0], OxmlElement, qn)
+        for col, w in zip(t.columns, larghezze_cm):
+            col.width = Cm(w)
+        _griglia(t, larghezze_cm, OxmlElement, qn)
+        return t
+
+    def riga(t, larghezze_cm):
+        r = t.add_row()
+        for cell, w in zip(r.cells, larghezze_cm):
+            cell.width = Cm(w)
+        _non_spezzare(r, OxmlElement, qn)
+        return r.cells
+
+    tit = doc.add_paragraph()
+    tr = tit.add_run(c.titolo)
+    tr.bold = True
+    tr.font.size = Pt(15)
+    tit.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    tit.paragraph_format.space_after = Pt(8)
+    ti = doc.add_table(rows=0, cols=2)
+    ti.style = "Table Grid"
+    _griglia(ti, [3.5, 14.3], OxmlElement, qn)
+    for k, v in c.intestazione:
+        cells = ti.add_row().cells
+        cells[0].width, cells[1].width = Cm(3.5), Cm(14.3)
+        scrivi(cells[0], k, bold=True, colore="F2F2F2")
+        scrivi(cells[1], v)
+
+    W = [0.8, 1.2, 7.5, 1.1, 1.3, 1.2, 1.3, 1.7, 1.7]
+    TESTA = ["N.", "Art.", "Designazione dei lavori", "Par.ug.", "Lung.", "Larg.", "H/peso", "Quantità", "U.M."]
+    n = 0
+    for cap in c.capitoli:
+        doc.add_heading(f"{cap.codice} - {cap.titolo}", level=2)
+        t = tabella(9, W, TESTA)
+        for v in cap.voci:
+            n += 1
+            giallo = "FFF2A8" if v.proposta else None
+            cells = riga(t, W)
+            scrivi(cells[0], str(n), bold=True, colore=giallo)
+            scrivi(cells[1], v.codice, bold=True, colore=giallo)
+            m = cells[2].merge(cells[8])
+            p = scrivi(m, v.titolo + ("  [PROPOSTA - da confermare]" if v.proposta else ""), bold=True,
+                       colore=giallo)
+            p2 = m.add_paragraph()
+            r2 = p2.add_run(v.descrizione)
+            r2.italic = True
+            r2.font.size = Pt(8)
+            for rg in v.righe:
+                cells = riga(t, W)
+                scrivi(cells[2], rg.descr, size=8)
+                for i, val in zip((3, 4, 5, 6), (rg.par, rg.lung, rg.larg, rg.h)):
+                    scrivi(cells[i], _misura(val, intero=(i == 3)), size=8, destra=True)
+                q = quantita(Voce("", "", "", "", [rg]))
+                scrivi(cells[7], _it(q) if any(x is not None for x in (rg.par, rg.lung, rg.larg, rg.h)) else "",
+                       size=8, destra=True)
+            cells = riga(t, W)
+            scrivi(cells[2], f"Sommano {v.um}", bold=True, destra=True)
+            scrivi(cells[7], _it(quantita(v)), bold=True, destra=True)
+            scrivi(cells[8], v.um, bold=True)
+
+    doc.add_page_break()
+    doc.add_heading("Riepilogo delle quantità", level=1)
+    WR = [1.4, 12.4, 1.4, 2.6]
+    t = tabella(4, WR, ["Art.", "Voce", "U.M.", "Quantità"])
+    for cap in c.capitoli:
+        cells = riga(t, WR)
+        m = cells[0].merge(cells[3])
+        scrivi(m, f"{cap.codice} - {cap.titolo}", bold=True, colore="F2F2F2")
+        for v in cap.voci:
+            cells = riga(t, WR)
+            g = "FFF2A8" if v.proposta else None
+            scrivi(cells[0], v.codice, colore=g)
+            scrivi(cells[1], v.titolo + (" [proposta]" if v.proposta else ""), colore=g)
+            scrivi(cells[2], v.um, colore=g)
+            scrivi(cells[3], _it(quantita(v)), destra=True, colore=g)
+
+    if c.infissi:
+        s2 = doc.add_section()
+        s2.orientation = WD_ORIENT.LANDSCAPE
+        s2.page_width, s2.page_height = Cm(29.7), Cm(21)
+        doc.add_heading("Abaco degli infissi (misure di progetto: verificare sui vani murari prima dell'ordine)",
+                        level=1)
+        WA = [1.1, 1.8, 1.3, 4.2, 4.0, 1.3, 1.3, 0.9, 1.6, 2.0, 1.6, 5.4]
+        t = tabella(12, WA, ["Sigla", "Piano", "Prosp.", "Locale", "Tipo", "L (m)", "H (m)", "N.", "Sup. (m²)",
+                             "Requisito", "Rif. L.10", "Note"])
+        tot_n = tot_s = 0.0
+        for f in c.infissi:
+            g = "FFF2A8" if f.note.startswith("!") else None
+            cells = riga(t, WA)
+            vals = [f.sigla, f.piano, f.prospetto, f.locale, f.tipo, _it(f.larghezza), _it(f.altezza),
+                    str(f.numero), _it(f.larghezza * f.altezza * f.numero), f.requisito, f.rif,
+                    f.note.lstrip("! ")]
+            for i, val in enumerate(vals):
+                scrivi(cells[i], val, size=8, destra=i in (5, 6, 7, 8), colore=g)
+            tot_n += f.numero
+            tot_s += f.larghezza * f.altezza * f.numero
+        cells = riga(t, WA)
+        scrivi(cells[6], "Totale", bold=True, size=8)
+        scrivi(cells[7], str(int(tot_n)), bold=True, size=8, destra=True)
+        scrivi(cells[8], _it(tot_s), bold=True, size=8, destra=True)
+        s3 = doc.add_section()
+        s3.orientation = WD_ORIENT.PORTRAIT
+        s3.page_width, s3.page_height = Cm(21), Cm(29.7)
+
+    if c.note:
+        doc.add_heading("Note, fonti delle misure e punti da verificare", level=1)
+        WN = [4.2, 13.6]
+        t = tabella(2, WN, ["Argomento", "Nota"])
+        for k, v in c.note:
+            g = "FFF2A8" if k.startswith("!") else None
+            cells = riga(t, WN)
+            scrivi(cells[0], k.lstrip("!"), bold=True, colore=g)
+            scrivi(cells[1], v, colore=g)
+    Path(percorso).parent.mkdir(parents=True, exist_ok=True)
+    doc.save(percorso)
+
+
+def _griglia(t, larghezze_cm, OxmlElement, qn) -> None:
+    """Larghezze fisse della tabella (tblLayout fixed + tblW): Word e LibreOffice le rispettano."""
+    from docx.shared import Cm
+    tblPr = t._tbl.tblPr
+    lay = OxmlElement("w:tblLayout")
+    lay.set(qn("w:type"), "fixed")
+    tblPr.append(lay)
+    tw = tblPr.find(qn("w:tblW"))
+    if tw is None:
+        tw = OxmlElement("w:tblW")
+        tblPr.append(tw)
+    tw.set(qn("w:type"), "dxa")
+    tw.set(qn("w:w"), str(int(sum(Cm(w).twips for w in larghezze_cm))))
+    for gc, w in zip(t._tbl.tblGrid.findall(qn("w:gridCol")), larghezze_cm):
+        gc.set(qn("w:w"), str(int(Cm(w).twips)))
+
+
+def _campo_pagina(p, OxmlElement, qn) -> None:
+    p.add_run("Pagina ")
+    for istr in ("PAGE", " di ", "NUMPAGES"):
+        if istr == " di ":
+            p.add_run(istr)
+            continue
+        r = p.add_run()
+        for tipo, testo in (("begin", None), (None, istr), ("end", None)):
+            if tipo:
+                e = OxmlElement("w:fldChar")
+                e.set(qn("w:fldCharType"), tipo)
+            else:
+                e = OxmlElement("w:instrText")
+                e.set(qn("xml:space"), "preserve")
+                e.text = testo
+            r._r.append(e)
+
+
+def _ripeti_testata(row, OxmlElement, qn) -> None:
+    trPr = row._tr.get_or_add_trPr()
+    e = OxmlElement("w:tblHeader")
+    e.set(qn("w:val"), "true")
+    trPr.append(e)
+
+
+def _non_spezzare(row, OxmlElement, qn) -> None:
+    trPr = row._tr.get_or_add_trPr()
+    e = OxmlElement("w:cantSplit")
+    e.set(qn("w:val"), "true")
+    trPr.append(e)

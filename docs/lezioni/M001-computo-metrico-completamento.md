@@ -37,3 +37,17 @@ tetto"; DWG di progetto ("guarda la tavola 7 e quello che sta sotto"), relazione
 
 `rilievo/termus.py: controlla_lambda` (test in `tests/test_computo.py` con un PDF sintetico, senza dati del
 cliente) e `scrivi_computo` che rifiuta codici ripetuti e voci senza misure.
+
+## Secondo giro (richiesta: "più attento, aggiungi tutto ciò che manca, in Word")
+- Consegna in **Word** (`scrivi_word`), oltre all'Excel con formule: l'utente lavora sul .docx.
+  Tabelle a larghezza fissa (tblLayout fixed + gridCol), U.M. da 1,7 cm (se no "a corpo" va a capo),
+  misure sempre con due decimali, solo Par.ug. intero. Controllo: render in PDF e guardare le pagine.
+- **Lista "cosa manca" di un computo di completamento** (va scorsa SEMPRE, non solo murature e infissi):
+  linea vita in copertura (obbligo Sicilia D.A. 5/9/2012), passaggi sfiati/FV in copertura,
+  balconi (impermeabilizzazione + pavimento), parapetti dei cortili e rivestimento scale esterne,
+  piano terra e cantinato (tramezzi, intonaci, pavimenti, W.C.), sistemazioni esterne (parcheggio,
+  marciapiedi, reti e allacci), impianti completi (elettrico, idrico, sanitari, generatore, terminali,
+  contabilizzazione, ACS, FV obbligatorio, citofono/TV/fibra art. 135-bis DPR 380), assistenze murarie,
+  pulizia finale e smaltimento. Ciò che non è nei grafici o nella L.10 va in giallo come proposta.
+- Incoerenze della L.10 da segnalare in nota: numero di unità (1 contro 4 alloggi), regolazione assente,
+  ACS "fittizia".

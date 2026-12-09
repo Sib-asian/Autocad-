@@ -99,3 +99,18 @@ def test_termus_vani_e_lambda(tmp_path):
     assert any("strato 3" in a for a in avvisi)
     assert any("strato 4" in a for a in avvisi)
     assert not any("strato 5" in a for a in avvisi)
+
+
+def test_word_computo(tmp_path):
+    from docx import Document
+    from rilievo.computo import Capitolo, Computo, Riga, Voce, scrivi_word
+    c = Computo("COMPUTO", [("Oggetto", "prova")], [Capitolo("A", "OPERE", [
+        Voce("A.01", "Ponteggio", "descr", "m²", [Riga("nord", 2, 10, None, 5)]),
+        Voce("A.02", "Pluviali", "descr", "m", [Riga("6 x 7,50", 6, 7.5)], proposta=True)])],
+        [], [("Fonti", "prova"), ("!Attenzione", "da verificare")])
+    p = tmp_path / "c.docx"
+    scrivi_word(c, p)
+    d = Document(p)
+    testo = "\n".join(cl.text for t in d.tables for r in t.rows for cl in r.cells)
+    assert "100,00" in testo and "45,00" in testo and "Sommano" in testo
+    assert "Riepilogo" in "\n".join(x.text for x in d.paragraphs)
