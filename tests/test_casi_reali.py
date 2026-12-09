@@ -195,3 +195,36 @@ def test_c005_pianta_ape_da_assi(tmp_path):
     assert pezzetti(out["dxf"]) == []
     sup = sorted(p.area for p in locali(d))
     assert len(sup) == 9 and abs(sum(sup) - 91.2) < 0.5
+
+
+def test_contorno_esterno_con_spessore_per_lato():
+    """C006: facce esterne + spessore di ogni lato; due lati allineati con spessori diversi fanno uno scalino."""
+    from rilievo.assi import geometria, locali
+    d = {"spessori": {"esterni": 0.30, "interni": 0.10},
+         "contorno_esterno": [[0, 0], [6, 0], [6, 2], [6, 4], [0, 4]],
+         "spessori_contorno": [0.30, 0.10, 0.30, 0.30, 0.20],
+         "tramezzi": [[[0, 2], [6, 2], 0.15]]}
+    g = geometria(d)
+    assert abs(g["fuori"].area - 24.0) < 1e-9
+    sup = sorted(p.area for p in locali(d))
+    # sotto: 0,20..5,90 x 0,30..1,925 ; sopra: 0,20..5,70 x 2,075..3,70
+    assert abs(sup[0] - 5.5 * 1.625) < 1e-6 and abs(sup[1] - 5.7 * 1.625) < 1e-6
+
+
+# --- C006 (appartamento + garage in un solo DWG, 09/12/2026)
+C006 = Path(__file__).parents[1] / "pratiche" / "C006" / "modello" / "assi.yaml"
+
+
+def test_c006_due_piante_in_un_dwg(tmp_path):
+    import ezdxf
+    from rilievo.assi import carica, locali, pezzetti, pianta_ape_da_assi, piante
+    d = carica(C006)
+    out = pianta_ape_da_assi(d, tmp_path, "C006")
+    assert pezzetti(out["dxf"]) == []
+    doc = ezdxf.readfile(out["dxf"])
+    xs = [p[0] for e in doc.modelspace().query("LWPOLYLINE") for p in e.get_points()]
+    assert min(xs) >= -0.01 and max(xs) > 14.0  # il garage sta a destra dell'appartamento
+    app, gar = piante(d)
+    s_app = sorted(p.area for p in locali(app))
+    assert len(s_app) == 9 and abs(sum(s_app) - 101.25) < 0.5
+    assert abs(sum(p.area for p in locali(gar)) - 14.30) < 0.1

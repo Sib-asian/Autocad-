@@ -11,6 +11,7 @@ Prima di iniziare una pratica si leggono tutte le lezioni del tipo di lavoro ric
 | C003 | catastale con muri inclinati per APE (assi a mano) | [C003-catastale-muri-inclinati-per-ape.md](C003-catastale-muri-inclinati-per-ape.md) |
 | C004 | catastale ortogonale per APE con `rilievo assi` | [C004-catastale-ortogonale-assi.md](C004-catastale-ortogonale-assi.md) |
 | C005 | appartamento stretto per APE; vani e facce dei tramezzi | [C005-catastale-appartamento-stretto.md](C005-catastale-appartamento-stretto.md) |
+| C006 | Appartamento + garage in un DWG per APE: facce esterne con spessore per lato, pilastri, piu' piante | `C006-appartamento-e-garage-un-dwg.md` |
 | Q001 | quote disegnate sul PDF della planimetria catastale (+ pagina a 1:100) | [Q001-quote-su-pdf-catastale.md](Q001-quote-su-pdf-catastale.md) |
 | Q003 | tutti i lati di tutti i vani, senza sovrapposizioni ne' pareti spezzate dalle porte | [Q003-quote-vani-pulite.md](Q003-quote-vani-pulite.md) |
 | M001 | computo metrico delle opere di completamento da DWG + relazione L.10 | [M001-computo-metrico-completamento.md](M001-computo-metrico-completamento.md) |

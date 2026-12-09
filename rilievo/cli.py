@@ -276,12 +276,15 @@ def cmd_banco(a) -> int:
 
 def cmd_assi(a) -> int:
     """Pianta per APE dagli assi dei muri (modello/assi.yaml): catastali con muri inclinati (lezione C003)."""
-    from .assi import carica, locali, pezzetti, pianta_ape_da_assi
+    from .assi import carica, locali, pezzetti, pianta_ape_da_assi, piante
     base = Path(a.pratica)
     d = carica(base / "modello" / "assi.yaml")
     out = pianta_ape_da_assi(d, base / "output", base.resolve().name, versione=a.versione_dwg)
-    sup = sorted((round(p.area, 2) for p in locali(d)), reverse=True)
-    print(f"Locali (m2 calpestabili): {sup}  totale {sum(sup):.2f}  lorda {out['geometria']['fuori'].area:.2f}")
+    for p in piante(d):
+        sup = sorted((round(x.area, 2) for x in locali(p)), reverse=True)
+        from .assi import geometria
+        lorda = geometria(p)["fuori"].area
+        print(f"{p.get('nome', 'Pianta')} - locali (m2 calpestabili): {sup}  totale {sum(sup):.2f}  lorda {lorda:.2f}")
     for k in ("dxf", "dwg"):
         if k in out:
             print(f"{k}: {out[k]}")

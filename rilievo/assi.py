@@ -32,11 +32,58 @@ def carica(percorso: str | Path) -> dict:
     return yaml.safe_load(Path(percorso).read_text(encoding="utf-8"))
 
 
-def _segmenti(d: dict) -> list[tuple[np.ndarray, np.ndarray, float]]:
-    se, si = d["spessori"]["esterni"], d["spessori"]["interni"]
+def _anello_spostato(esterno: list, spessori: list, frazione: float) -> tuple[list, list]:
+    """Anello ottenuto spostando ogni lato del contorno esterno verso l'interno di `frazione` del suo spessore
+    (1 = faccia interna, 0,5 = asse). Restituisce i vertici dell'anello e, per ogni lato, i suoi due estremi.
+    Due lati consecutivi allineati con spessori diversi danno uno scalino (pratica C006)."""
+    P = [np.array(p, float) for p in esterno]
+    n = len(P)
+    area = sum(P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1] for i in range(n)) / 2
+    righe = []
+    for i in range(n):
+        a, b = P[i], P[(i + 1) % n]
+        u = (b - a) / np.linalg.norm(b - a)
+        nrm = np.array([-u[1], u[0]]) if area > 0 else np.array([u[1], -u[0]])  # verso l'interno
+        righe.append((a + nrm * spessori[i] * frazione, u))
+    vert, estremi = [], [[None, None] for _ in range(n)]
+    for j in range(n):
+        (p1, u1), (p2, u2) = righe[j - 1], righe[j]
+        seno = u1[0] * u2[1] - u1[1] * u2[0]
+        if abs(seno) < 1e-9:  # allineati: scalino nel vertice
+            q1 = p1 + u1 * float(np.dot(P[j] - p1, u1))
+            q2 = p2 + u2 * float(np.dot(P[j] - p2, u2))
+            vert += [q1] if np.allclose(q1, q2) else [q1, q2]
+        else:
+            t = float(np.linalg.solve(np.array([u1, -u2]).T, p2 - p1)[0])
+            q1 = q2 = p1 + u1 * t
+            vert.append(q1)
+        estremi[j - 1][1], estremi[j][0] = q1, q2
+    return vert, estremi
+
+
+def _contorno(d: dict) -> tuple[list, list, Polygon | None, Polygon | None]:
+    """Contorno come assi (`contorno`, spessore unico) o come facce esterne con spessore per lato
+    (`contorno_esterno` + `spessori_contorno`, pratica C006). Restituisce anello degli assi, segmenti d'asse
+    dei lati, poligono esterno e poligono interno (None se si usa lo spessore unico)."""
+    if "contorno_esterno" in d:
+        est, sp = d["contorno_esterno"], d["spessori_contorno"]
+        if len(sp) != len(est):
+            raise ValueError("spessori_contorno: serve uno spessore per ogni lato del contorno_esterno")
+        assi, estremi = _anello_spostato(est, sp, 0.5)
+        interno, _ = _anello_spostato(est, sp, 1.0)
+        segs = [(a, b, sp[i]) for i, (a, b) in enumerate(estremi)]
+        return [tuple(map(float, p)) for p in assi], segs, Polygon(est), Polygon(interno)
+    se = d["spessori"]["esterni"]
     c = [np.array(p, float) for p in d["contorno"]]
-    segs = [(c[i], c[(i + 1) % len(c)], se) for i in range(len(c))]
-    segs += [(np.array(a, float), np.array(b, float), si) for a, b in d.get("tramezzi", [])]
+    return d["contorno"], [(c[i], c[(i + 1) % len(c)], se) for i in range(len(c))], None, None
+
+
+def _segmenti(d: dict) -> list[tuple[np.ndarray, np.ndarray, float]]:
+    """Segmenti d'asse dei muri: prima i lati del contorno, poi i tramezzi ([a, b] o [a, b, spessore])."""
+    si = d["spessori"]["interni"]
+    segs = list(_contorno(d)[1])
+    for t in d.get("tramezzi", []):
+        segs.append((np.array(t[0], float), np.array(t[1], float), float(t[2]) if len(t) > 2 else si))
     return segs
 
 
@@ -56,14 +103,21 @@ def _rettangolo(a, b, mezzo: float) -> Polygon:
 
 def geometria(d: dict) -> dict:
     """Massa muraria (con i vani gia' tagliati) e simboli: finestre, ingresso, balconi."""
-    se, si = d["spessori"]["esterni"], d["spessori"]["interni"]
-    anello = Polygon(d["contorno"])
+    assi, lati, esterno, interno = _contorno(d)
+    anello = Polygon(assi)
     if not anello.is_valid or anello.area <= 0:
         raise ValueError("contorno degli assi non valido (si incrocia?)")
-    fuori = anello.buffer(se / 2, **MITRA)
-    pezzi = [fuori.difference(anello.buffer(-se / 2, **MITRA))]
+    if esterno is None:
+        se = d["spessori"]["esterni"]
+        fuori = anello.buffer(se / 2, **MITRA)
+        pezzi = [fuori.difference(anello.buffer(-se / 2, **MITRA))]
+    else:
+        if not (esterno.is_valid and interno.is_valid):
+            raise ValueError("contorno_esterno o spessori_contorno non validi (l'anello interno si incrocia?)")
+        fuori = esterno
+        pezzi = [esterno.difference(interno)]
     segs = _segmenti(d)
-    for s in segs[len(d["contorno"]):]:
+    for s in segs[len(lati):]:
         a, b, sp = s
         u = (b - a) / np.linalg.norm(b - a)
         # ogni estremo entra nel muro in cui si innesta di meta' del suo spessore: spigoli puliti, niente sporgenze
@@ -150,18 +204,40 @@ def _pulisci(pts, chiusa: bool, tol: float = 0.0005) -> list:
     return _pulisci_vertici(pts, chiusa, tol=tol)
 
 
+def piante(d: dict) -> list[dict]:
+    """Le piante del file: una sola (il file stesso) o l'elenco `piante` (piu' unita' nello stesso DWG, pratica
+    C006), ognuna con `nome` e `origine` (dove va lo spigolo esterno in basso a sinistra, in metri); gli
+    `spessori` non indicati si prendono dal file."""
+    if "piante" not in d:
+        return [d]
+    return [{"spessori": d.get("spessori"), **p} for p in d["piante"]]
+
+
 def disegna_dxf(d: dict, dxf: str | Path) -> dict:
-    """DXF R2000 in metri, un solo layer bianco PIANTA, origine nello spigolo esterno in basso a sinistra."""
-    g = geometria(d)
-    massa = g["massa"]
-    x0, y0 = g["fuori"].bounds[:2]
-    T = lambda p: (round(float(p[0]) - x0, 4), round(float(p[1]) - y0, 4))  # noqa: E731
+    """DXF R2000 in metri, un solo layer bianco PIANTA. Ogni pianta ha lo spigolo esterno in basso a sinistra
+    nella sua `origine` (0,0 se c'e' una pianta sola)."""
     doc = ezdxf.new("R2000", setup=False)
     doc.header["$INSUNITS"] = 6  # metri
     doc.header["$MEASUREMENT"] = 1
     doc.layers.add("PIANTA", color=7)
     msp = doc.modelspace()
     att = {"layer": "PIANTA"}
+    tutte = []
+    for pianta in piante(d):
+        g = geometria(pianta)
+        tutte.append(g)
+        _disegna(msp, g, att, pianta.get("origine", (0.0, 0.0)))
+    doc.saveas(dxf)
+    if len(tutte) == 1:
+        return tutte[0]
+    return {"piante": tutte, "fuori": unary_union([g["fuori"] for g in tutte])}
+
+
+def _disegna(msp, g: dict, att: dict, origine) -> None:
+    massa = g["massa"]
+    x0, y0 = g["fuori"].bounds[:2]
+    ox, oy = float(origine[0]), float(origine[1])
+    T = lambda p: (round(float(p[0]) - x0 + ox, 4), round(float(p[1]) - y0 + oy, 4))  # noqa: E731
     poligoni = massa.geoms if isinstance(massa, MultiPolygon) else [massa]
     for pg in poligoni:
         for r in [pg.exterior, *pg.interiors]:
@@ -183,8 +259,6 @@ def disegna_dxf(d: dict, dxf: str | Path) -> dict:
         msp.add_arc(T(cern), w, s, e, dxfattribs=att)
     for ln in g["balconi"]:
         msp.add_lwpolyline(_pulisci([T(p) for p in ln.coords], False), dxfattribs=att)
-    doc.saveas(dxf)
-    return g
 
 
 def pianta_ape_da_assi(d: dict, cartella: str | Path, nome: str, versione: str = "ACAD2000") -> dict:
@@ -204,7 +278,8 @@ def pianta_ape_da_assi(d: dict, cartella: str | Path, nome: str, versione: str =
 
 def locali(d: dict) -> list[Polygon]:
     """Superfici calpestabili: l'interno del contorno meno i muri (i vani delle porte uniscono i locali,
-    quindi si calcolano sulla massa senza tagli)."""
+    quindi si calcolano sulla massa senza tagli). Con piu' piante, quelle della prima: vedi `piante`."""
+    d = piante(d)[0]
     d2 = {k: v for k, v in d.items() if k not in ("porte_interne", "finestre", "ingresso")}
     g = geometria(d2)
     vuoti = g["fuori"].difference(g["massa"])

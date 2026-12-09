@@ -38,6 +38,9 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
   catastale + 15 cm; linee lette con `rilievo linee <png>`; porte sulle crocette; scale e corti non si disegnano.
   Se si cambia `assi.py`, rigenerare e confrontare le pratiche gia' consegnate (lezione C005).
   Linea sottile lungo un muro esterno con porte-finestre o finestre = balcone: solo il bordo, senza chiedere.
+- Muri del perimetro di spessore diverso (es. verso vano scala o lavanderia): `contorno_esterno` +
+  `spessori_contorno`; tramezzi e pilastri `[a, b, spessore]`; piu' unita' in un DWG con `piante:` (lezione C006).
+  Sempre: sovrapporre il DXF alla scansione e guardare ogni faccia; pilastri = riquadri che sporgono nei vani.
 
 ## Completare tavole di un DWG esistente (lezione T001)
 
