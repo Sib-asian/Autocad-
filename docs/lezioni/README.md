@@ -13,6 +13,7 @@ Prima di iniziare una pratica si leggono tutte le lezioni del tipo di lavoro ric
 | C005 | appartamento stretto per APE; vani e facce dei tramezzi | [C005-catastale-appartamento-stretto.md](C005-catastale-appartamento-stretto.md) |
 | Q001 | quote disegnate sul PDF della planimetria catastale (+ pagina a 1:100) | [Q001-quote-su-pdf-catastale.md](Q001-quote-su-pdf-catastale.md) |
 | Q003 | tutti i lati di tutti i vani, senza sovrapposizioni ne' pareti spezzate dalle porte | [Q003-quote-vani-pulite.md](Q003-quote-vani-pulite.md) |
+| M001 | computo metrico delle opere di completamento da DWG + relazione L.10 | [M001-computo-metrico-completamento.md](M001-computo-metrico-completamento.md) |
 | T001 | completare una tavola di un DWG esistente su una tavola d'esempio | [T001-completare-tavola-da-esempio.md](T001-completare-tavola-da-esempio.md) |
 
 Revisione generale degli schemi d'errore: [RETROSPETTIVA-2026-12.md](RETROSPETTIVA-2026-12.md) (leggere sempre).

@@ -309,6 +309,24 @@ def cmd_controlla_doc(a) -> int:
     return 1 if tot else 0
 
 
+def cmd_termus(a) -> int:
+    from .termus import controlla_lambda, schede_vano, strati, totali
+    v = schede_vano(a.pdf)
+    t = totali(v)
+    print(f"{len(v)} schede vano - superficie netta {t['superficie']} m², volume netto {t['volume']} m³")
+    print("Superfici per scheda (le pareti interne sono contate da entrambi i lati):")
+    for k, x in t["area"].items():
+        print(f"  {k:5s} {x:9.2f} m²")
+    print("Finestre e porte (scheda, superficie): numero")
+    for (k, ar), n in t["pezzi"].items():
+        print(f"  {k:5s} {ar:6.2f} m²: {n}")
+    avvisi = controlla_lambda(strati(a.pdf))
+    print("Controllo dei lambda:", "OK" if not avvisi else "DA VERIFICARE")
+    for x in avvisi:
+        print("  -", x)
+    return 0
+
+
 def cmd_linee(a) -> int:
     from .assi import linee_scansione
     for nome, righe in linee_scansione(a.immagine, a.lunghezza).items():
@@ -357,6 +375,9 @@ def main(argv=None) -> int:
     s.add_argument("--campi", type=int, default=0, help="campi vuoti ammessi (firma, data del cancelliere...)")
     s.add_argument("--esempio", help="documento d'esempio da cui e' nato (per i doppi spazi nuovi)")
     s.set_defaults(f=cmd_controlla_doc)
+    s = sp.add_parser("termus", help="quantita' dalle schede vano TerMus (L.10) e controllo dei lambda")
+    s.add_argument("pdf")
+    s.set_defaults(f=cmd_termus)
     s = sp.add_parser("linee", help="linee orizzontali e verticali di una scansione raddrizzata (per gli assi)")
     s.add_argument("immagine")
     s.add_argument("--lunghezza", type=int, default=20, help="lunghezza minima in pixel")

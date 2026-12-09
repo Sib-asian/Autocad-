@@ -54,6 +54,18 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
   1:100. Solo i vani, ogni lato (rettangoli: 2 quote), porte chiuse a meta' muro, nessuna parete spezzata dalla
   porta, nessun numero sovrapposto (controllo finale = 0).
 
+## Computo metrico (lezione M001)
+
+- Leggere le tavole indicate dall'utente (anche "quello che sta sotto"): sezioni per interpiani e solai,
+  prospetti per finestre e balconi (griglia di 1 m sul render), piante per balconi e locali, tabella dei colori.
+- Relazione ex L.10 (TerMus): `rilievo termus <pdf>` da' superfici interne, tramezzi, finestre per tipo e il
+  controllo dei lambda. Le stratigrafie delle schede sono i materiali da prescrivere.
+- Confrontare sempre infissi di progetto e della L.10, voce per voce: le differenze vanno nelle note (in giallo).
+- `rilievo/computo.py`: Excel con una formula per riga (Par.ug. x Lung. x Larg. x H), deduzioni negative,
+  riepilogo, abaco infissi, note e fonti; le scelte non scritte nel progetto sono "proposta" (in giallo).
+  Ricalcolo con LibreOffice (0 errori) e confronto con le quantita' calcolate in Python prima di consegnare.
+- Senza prezzi (computo metrico) se l'utente non chiede l'estimativo; esclusioni scritte in chiaro.
+
 ## DOCFA (catasto)
 
 - L'utente usa DOCFA 4.0: guida e casi in `docs/guida/docfa.md`, da aggiornare a ogni pratica.

@@ -1,0 +1,422 @@
+"""M001 - computo metrico delle opere di completamento (edificio al rustico, 2 elevazioni + cantinato
++ sottotetto). Misure dal DWG di progetto (Tav. 2 a 1:100, Tav. 7 a 1:50) e dalle schede della
+relazione ex Legge 10 (TerMus). L'intestazione con i dati del cliente sta in input/ (non pubblicato).
+
+Uso:  python pratiche/M001/modello/computo.py  ->  pratiche/M001/output/computo_metrico_M001.xlsx
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+QUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(QUI.parents[2]))
+from rilievo.computo import Capitolo, Computo, Infisso, Riga, Voce, scrivi_computo  # noqa: E402
+
+# ---------------------------------------------------------------- misure di base (metri)
+L, B = 25.00, 17.70            # pianta (Tav. 2: 25,00 x 17,70)
+H_PT, H_P1 = 4.26, 2.96        # interpiano piano terra e primo (Tav. 7, sez. A-A)
+H_CANT = 3.26                  # interpiano cantinato
+COP_L, COP_PROJ = 25.55, 9.20  # copertura: lunghezza e proiezione orizzontale di ciascuna falda
+K35 = 1.0595                   # coefficiente di inclinazione falda al 35% = radice(1 + 0,35^2)
+TIMPANO_H = 3.10               # altezza dei timpani E e O (8,85 x 0,35)
+CORTILE = 24.14                # lunghezza delle pareti del cantinato sui cortili a N e S
+
+# ---------------------------------------------------------------- infissi (dai prospetti)
+# sigla, piano, prospetto, locale, tipo, L, H, n, requisito, rif L10, note
+INF = [
+    ("F1", "Primo", "N-S", "Letti (4 alloggi)", "Porta-finestra 2 ante", 1.50, 2.40, 4, "Uw ≤ 1,64", "FN3", ""),
+    ("F2", "Primo", "E", "Letti lato est (all. 3 e 4)", "Porta-finestra 2 ante", 1.45, 2.40, 2, "Uw ≤ 1,65", "FN2", ""),
+    ("F3", "Primo", "N", "Cucina-soggiorno all. 1", "Porta-finestra 2 ante", 2.70, 2.40, 1, "Uw ≤ 1,64", "FN5", ""),
+    ("F4", "Primo", "S", "Cucine all. 2 e 4", "Porta-finestra 2 ante", 2.00, 2.40, 2, "Uw ≤ 1,64", "FN7 / FN5",
+     "! Cucina all. 2: nella relazione L.10 è 2,70 x 2,40 (FN5), nei prospetti 2,00 x 2,40"),
+    ("F5", "Primo", "N", "Cucina all. 3", "Finestra 2 ante", 3.00, 1.40, 1, "Uw ≤ 1,58", "FN1",
+     "! Nella relazione L.10 è 3,20 x 1,40"),
+    ("F6", "Primo", "N-S", "W.C. (4 alloggi)", "Finestra 1 anta (anta-ribalta)", 0.80, 1.40, 4, "Uw ≤ 1,65", "FN4",
+     "! La relazione L.10 riporta solo 2 finestre dei W.C. (manca nei W.C. degli all. 3 e 4)"),
+    ("F7", "Primo", "S", "Corridoio comune", "Finestra 2 ante", 1.30, 1.40, 1, "Uw ≤ 1,64", "FN6",
+     "! Nella relazione L.10 è 1,40 x 1,40"),
+    ("P1", "Primo", "N", "Ingresso corridoio comune (da scala esterna)", "Portoncino d'ingresso", 1.30, 2.40, 1,
+     "U ≤ 1,66", "PR2", "! Nella relazione L.10 la porta è di 1,89 m² (circa 0,90 x 2,10)"),
+    ("P2", "Primo", "-", "Ingressi alloggi dal corridoio", "Portoncino blindato", 0.90, 2.10, 4, "-", "(PR1)",
+     "Proposta: nella relazione L.10 sono porte interne (PR1)"),
+    ("P3", "Primo", "-", "Porte interne alloggi", "Porta interna in legno", 0.90, 2.10, 16, "-", "PR1",
+     "4 per alloggio: letto, W.C., ripostiglio, lavanderia"),
+    ("F8", "Terra", "N-S", "Deposito", "Finestra 2 ante", 2.00, 1.90, 4, "-", "-", "Locale non riscaldato"),
+    ("F9", "Terra", "N-S", "Deposito", "Porta-finestra 2 ante", 2.00, 2.90, 3, "-", "-", "Locale non riscaldato"),
+    ("F10", "Terra", "N", "Deposito (sotto il pianerottolo della scala)", "Porta-finestra 2 ante", 1.45, 2.90, 1,
+     "-", "-", "Locale non riscaldato"),
+    ("F11", "Terra", "O", "Deposito", "Finestra alta (davanzale a 2,50 m)", 3.90, 1.00, 1, "-", "-",
+     "Locale non riscaldato"),
+    ("P4", "Terra", "E", "Deposito", "Portone (apertura da 8,00 m in due portoni)", 4.00, 2.90, 2, "-", "-",
+     "Tipo da confermare (sezionale o a battente)"),
+    ("P5", "Terra", "-", "W.C. e ripostiglio del deposito", "Porta interna in legno", 0.80, 2.10, 2, "-", "-", ""),
+    ("F12", "Sottotetto", "E-O", "Sottotetto non abitabile", "Finestra 2 ante", 3.90, 1.00, 2, "-", "-",
+     "Locale non riscaldato"),
+    ("P6", "Cantinato", "N-S", "Cantinato (sui cortili)", "Portone", 4.00, 2.50, 2, "-", "-", ""),
+    ("P7", "Cantinato", "N-S", "Cantinato (sui cortili)", "Porta 2 ante", 1.40, 2.50, 2, "-", "-",
+     "A nord il vano misura circa 1,45"),
+]
+I = {r[0]: r for r in INF}
+
+# davanzali (finestre) e soglie (porte-finestre e porte su esterno): lunghezza = luce + 0,10
+DAVANZALI = ["F5", "F6", "F7", "F8", "F11", "F12"]
+SOGLIE = ["F1", "F2", "F3", "F4", "P1", "F9", "F10"]
+
+# superfici dalle schede vano della relazione L.10 (somma di 27 vani, piano primo)
+SUP_UTILE = 388.97          # superficie netta degli alloggi e del corridoio (= SL1 e SL2)
+MR1, MR2, MR3 = 164.08, 665.32, 118.26   # muri esterni / tramezzi (due facce) / setti c.a. (due facce)
+WC_PERIM, N_WC = 2 * (1.80 + 3.50), 4
+
+
+def apri(sigla):
+    s = I[sigla]
+    return s[5], s[6], s[7]
+
+
+def riga_apertura(sigla, n=None, segno=-1, prosp=""):
+    lx, hx, nn = apri(sigla)
+    nn = nn if n is None else n
+    return Riga(f"a dedurre {sigla} {lx:.2f} x {hx:.2f}{' - ' + prosp if prosp else ''}".replace(".", ","),
+                segno * nn, lx, None, hx)
+
+
+def voci():
+    cap = []
+
+    # ---------------------------------------------------------------- A. opere provvisionali
+    cap.append(Capitolo("A", "OPERE PROVVISIONALI", [
+        Voce("A.01", "Ponteggio metallico di facciata",
+             "Ponteggio metallico a tubi e giunti o a telai prefabbricati, conforme al D.Lgs. 81/2008 e al PiMUS, "
+             "completo di parapetti, tavole fermapiede, mantovane, teli di protezione e messa a terra; compresi "
+             "montaggio, noleggio per tutta la durata dei lavori di facciata e copertura, e smontaggio. Misurato in "
+             "proiezione verticale di facciata, a 1,00 m dal muro, fino a 1,20 m oltre la gronda.",
+             "m²", [
+                 Riga("prospetti nord e sud: (25,00 + 2 x 1,00) x (7,22 + 1,20)", 2, 27.00, None, 8.42),
+                 Riga("prospetti est e ovest: (17,70 + 2 x 1,00) x 8,42", 2, 19.70, None, 8.42),
+                 Riga("timpani est e ovest (triangolo): 19,70 x 0,5 x 3,40", 2, 19.70, 0.5, 3.40),
+             ]),
+    ]))
+
+    # ---------------------------------------------------------------- B. copertura
+    falde = [Riga("falda nord: 25,55 x 9,20 x coeff. inclinazione 35%", 1, COP_L, COP_PROJ, K35),
+             Riga("falda sud: 25,55 x 9,20 x coeff. inclinazione 35%", 1, COP_L, COP_PROJ, K35)]
+    cap.append(Capitolo("B", "COPERTURA (solaio a falde in c.a. già realizzato, pendenza 35%)", [
+        Voce("B.01", "Impermeabilizzazione del solaio di copertura",
+             "Pulizia del piano di posa, mano di primer bituminoso e membrana impermeabilizzante "
+             "bitume-polimero elastoplastomerica armata in poliestere, spessore 4 mm, flessibilità a freddo "
+             "-20 °C, posata a fiamma con sormonti di 10 cm, risvolti sui bordi e sui camini. Il sottotetto non "
+             "è riscaldato: secondo la relazione L.10 la copertura non richiede isolamento termico.",
+             "m²", falde),
+        Voce("B.02", "Listellatura porta-tegole in legno",
+             "Listelli in abete impregnato in autoclave, sezione circa 4 x 4 cm, fissati al solaio con tasselli "
+             "inox ad interasse secondo il passo delle tegole (circa 33-34 cm), con controlistelli per la "
+             "ventilazione sotto il manto.",
+             "m²", [Riga(r.descr, r.par, r.lung, r.larg, r.h) for r in falde]),
+        Voce("B.03", "Manto di copertura in tegole portoghesi",
+             "Manto in tegole portoghesi in laterizio (Tabella dei colori di progetto: 'tetto con tegole "
+             "portoghesi'), circa 13-14 pezzi/m², agganciate ai listelli con ganci in acciaio inox e fissate a "
+             "punti con schiuma poliuretanica nella fascia di gronda e lungo i bordi; compresi pezzi speciali, "
+             "tegole di bordo e sfridi.",
+             "m²", [Riga(r.descr, r.par, r.lung, r.larg, r.h) for r in falde]),
+        Voce("B.04", "Colmo ventilato",
+             "Colmo con coppi o tegole di colmo in laterizio dello stesso tipo del manto, posati su elemento "
+             "sottocolmo aerato in alluminio/polimero con guarnizioni laterali, e reggicolmo metallici.",
+             "m", [Riga("linea di colmo", 1, COP_L)]),
+        Voce("B.05", "Canali di gronda",
+             "Canali di gronda in lamiera di alluminio preverniciato colore grigio, spessore 8/10, sviluppo "
+             "33 cm, con cicogne di sostegno ogni 50 cm, testate, bocchettoni e giunti sigillati.",
+             "m", [Riga("gronde lati nord e sud", 2, COP_L)]),
+        Voce("B.06", "Pluviali", "Pluviali in alluminio preverniciato grigio, diametro 100 mm, con collari a "
+             "muro, curve e raccordo al pozzetto a terra. Numero di pluviali proposto: 6 (uno ogni 8-9 m di "
+             "gronda), da coordinare con la rete di scarico delle acque bianche.",
+             "m", [Riga("6 pluviali da 7,50 m (da gronda +7,22 a terra)", 6, 7.50)], proposta=True),
+        Voce("B.07", "Scossaline sui bordi delle falde (timpani)",
+             "Scossaline in lamiera di alluminio preverniciato grigio, spessore 8/10, sviluppo 33 cm, a "
+             "protezione dei bordi inclinati delle falde sui timpani est e ovest, fissate con viti inox e "
+             "sigillate.",
+             "m", [Riga("4 bordi inclinati: 9,20 x coeff. 35%", 4, COP_PROJ, None, K35)]),
+    ]))
+
+    # ---------------------------------------------------------------- C. facciate
+    capp = [
+        Riga("piano primo, prospetti nord e sud: 25,00 x 2,96", 2, L, None, H_P1),
+        Riga("piano primo, prospetti est e ovest: 17,70 x 2,96", 2, B, None, H_P1),
+    ]
+    for s in ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "P1"]:
+        capp.append(riga_apertura(s))
+    risvolti = []
+    for s in ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "P1"]:
+        lx, hx, n = apri(s)
+        risvolti.append(Riga(f"{s}: spalle 2 x {hx:.2f} + architrave {lx:.2f}".replace(".", ","), n,
+                             round(2 * hx + lx, 2)))
+    into = [
+        Riga("piano terra, prospetti nord e sud: 25,00 x 4,26", 2, L, None, H_PT),
+        Riga("piano terra, prospetti est e ovest: 17,70 x 4,26", 2, B, None, H_PT),
+        Riga("timpani del sottotetto est e ovest: 17,70 x 0,5 x 3,10", 2, B, 0.5, TIMPANO_H),
+        Riga("pareti del cantinato sui cortili nord e sud: 24,14 x 3,26", 2, CORTILE, None, H_CANT),
+        riga_apertura("F9", prosp="vani > 4 m²"),
+        riga_apertura("F10", prosp="vano > 4 m²"),
+        riga_apertura("P4", prosp="portoni est"),
+        riga_apertura("P6", prosp="portoni cantinato"),
+        Riga("riquadrature vani dedotti F9: (2 x 2,90 + 2,00) x 0,30", 3, 7.80, None, 0.30),
+        Riga("riquadrature vano dedotto F10: (2 x 2,90 + 1,45) x 0,30", 1, 7.25, None, 0.30),
+        Riga("riquadrature portoni P4: (2 x 2,90 + 4,00) x 0,30", 2, 9.80, None, 0.30),
+        Riga("riquadrature portoni P6: (2 x 2,50 + 4,00) x 0,30", 2, 9.00, None, 0.30),
+    ]
+    cap.append(Capitolo("C", "FACCIATE: CAPPOTTO, INTONACI E FINITURE ESTERNE", [
+        Voce("C.01", "Isolamento termico a cappotto del piano primo (muro MR1 della relazione L.10)",
+             "Sistema a cappotto ETICS certificato (ETA, UNI EN 13499/13500) sulle pareti esterne del piano "
+             "primo riscaldato, sopra la muratura in blocchi P600 30x25x25: profilo di partenza in alluminio, "
+             "collante-rasante minerale, pannelli isolanti spessore 3 cm con conducibilità lambda ≤ 0,022 "
+             "W/mK (resistenza termica R ≥ 1,36 m²K/W, come scheda MR1, U parete = 0,276 W/m²K), tasselli "
+             "ad espansione a taglio termico (circa 6/m²), rasatura armata con rete in fibra di vetro "
+             "alcali-resistente da 160 g/m², paraspigoli e gocciolatoi in PVC con rete, primer e finitura a "
+             "spessore silossanica 1,2-1,5 mm nei colori della Tabella dei colori (2 azzurro cielo splendente, "
+             "3 rosa del tramonto, dove indicato nei prospetti). ATTENZIONE: lambda 0,022 si ottiene con "
+             "pannelli in poliuretano (PIR) o resine fenoliche; un normale polistirene EPS da 3 cm NON "
+             "raggiunge R 1,36. Se si usa EPS grafitato (lambda 0,031) serve spessore ≥ 5 cm.",
+             "m²", capp),
+        Voce("C.02", "Risvolti del cappotto su spalle e architravi",
+             "Risvolto dell'isolamento su spalle e cielini dei vani finestra del piano primo con pannelli dello "
+             "stesso materiale di spessore ridotto (2 cm), compresi paraspigoli con rete e gocciolatoio "
+             "sull'architrave, rasatura armata e finitura come la facciata.",
+             "m", risvolti),
+        Voce("C.03", "Intonaco esterno tradizionale (piano terra, timpani, pareti del cantinato sui cortili)",
+             "Intonaco civile per esterni su muratura e su c.a. (sul c.a. previo rinzaffo con malta "
+             "aggrappante): rinzaffo, arriccio in malta di calce e cemento (spessore complessivo circa 2 cm, "
+             "come strato esterno della scheda MR1) e strato di finitura fine, con paraspigoli zincati e "
+             "rete porta-intonaco nei punti di contatto tra materiali diversi. Misurato vuoto per pieno, "
+             "deducendo i vani di superficie maggiore di 4 m² e aggiungendo le loro riquadrature.",
+             "m²", into),
+        Voce("C.04", "Finitura delle facciate intonacate",
+             "Primer fissativo e rivestimento a spessore silossanico (o tonachino ai silicati), granulometria "
+             "1,2 mm, nei colori della Tabella dei colori di progetto. Stesse superfici della voce C.03.",
+             "m²", [Riga(r.descr, r.par, r.lung, r.larg, r.h) for r in into]),
+        Voce("C.05", "Intonaco e pittura di intradossi di balconi e cornicione",
+             "Intonaco civile con malta di calce e cemento su c.a. previo rinzaffo aggrappante, e pittura "
+             "silossanica per esterni bianca, sugli intradossi dei balconi, del pianerottolo della scala "
+             "esterna e del cornicione (solaio del sottotetto sporgente).",
+             "m²", [
+                 Riga("balconi lato sud: 9,85 x 1,30", 2, 9.85, None, 1.30),
+                 Riga("balcone lato nord (ovest): 9,35 x 1,30", 1, 9.35, None, 1.30),
+                 Riga("pianerottolo scala esterna nord: 2,60 x 2,00", 1, 2.60, None, 2.00),
+                 Riga("balcone lato nord (est): 4,10 x 1,30", 1, 4.10, None, 1.30),
+                 Riga("balcone lato est: 10,50 x 2,50", 1, 10.50, None, 2.50),
+                 Riga("cornicione lati nord e sud: 25,50 x 0,50", 2, 25.50, None, 0.50),
+                 Riga("cornicione lati est e ovest: 17,70 x 0,25", 2, B, None, 0.25),
+             ]),
+        Voce("C.06", "Frontalini di balconi e cornicione (colore 1 grigio)",
+             "Intonaco su c.a. e pittura silossanica colore grigio (Tabella dei colori: frontalini 1) sulle "
+             "fasce frontali dei balconi (spessore circa 0,25 m) e del cornicione (circa 0,26 m), compreso "
+             "gocciolatoio.",
+             "m²", [
+                 Riga("balconi sud: 9,85 + 2 x 1,30", 2, 12.45, None, 0.25),
+                 Riga("balcone nord (ovest): 9,35 + 1,30", 1, 10.65, None, 0.25),
+                 Riga("pianerottolo scala nord: 2,60 + 0,70", 1, 3.30, None, 0.25),
+                 Riga("balcone nord (est): 4,10 + 2 x 1,30", 1, 6.70, None, 0.25),
+                 Riga("balcone est: 10,50 + 2 x 2,50", 1, 15.50, None, 0.25),
+                 Riga("cornicione: 2 x 25,50 + 2 x 18,70", 1, 88.40, None, 0.26),
+             ]),
+        Voce("C.07", "Davanzali in pietra",
+             "Davanzali in pietra lavica dell'Etna (o marmo, a scelta della D.L.) spessore 3 cm, levigati, con "
+             "gocciolatoio e pendenza verso l'esterno, profondità pari al muro finito (circa 0,38-0,40 m al "
+             "piano primo con cappotto) più 3 cm di sporgenza, lunghezza = luce del vano + 0,10 m; posati su "
+             "malta con taglio termico sotto il davanzale al piano primo.",
+             "m", [Riga(f"{s} - {I[s][4]} luce {I[s][5]:.2f}".replace(".", ","), I[s][7], round(I[s][5] + 0.10, 2))
+                   for s in DAVANZALI], proposta=True),
+        Voce("C.08", "Soglie in pietra",
+             "Soglie in pietra lavica dell'Etna (o marmo, a scelta della D.L.) spessore 3 cm per porte-finestre "
+             "e portoncini, con battuta per l'infisso, lunghezza = luce del vano + 0,10 m, profondità pari al "
+             "muro finito.",
+             "m", [Riga(f"{s} - {I[s][4]} luce {I[s][5]:.2f}".replace(".", ","), I[s][7], round(I[s][5] + 0.10, 2))
+                   for s in SOGLIE], proposta=True),
+        Voce("C.09", "Ringhiere dei balconi e della scala esterna (colore bianco sporco)",
+             "Ringhiere in ferro zincato a caldo e verniciato a polveri colore bianco sporco (Tabella dei "
+             "colori), a bacchette verticali come nei prospetti, altezza 1,00 m dal piano finito, luce tra gli "
+             "elementi non superiore a 10 cm, fissate al frontalino con piastre e tasselli chimici; compresa "
+             "la ringhiera della rampa della scala esterna nord.",
+             "m", [
+                 Riga("balconi sud: 9,85 + 2 x 1,30", 2, 12.45),
+                 Riga("balcone nord (ovest): 9,35 + 1,30", 1, 10.65),
+                 Riga("pianerottolo scala nord: 2,60 + 0,70", 1, 3.30),
+                 Riga("balcone nord (est): 4,10 + 2 x 1,30", 1, 6.70),
+                 Riga("balcone est: 10,50 + 2 x 2,50", 1, 15.50),
+                 Riga("rampa scala esterna nord: radice(6,00² + 4,26²)", 1, 7.36),
+             ]),
+    ]))
+
+    # ---------------------------------------------------------------- D. infissi
+    def rig(sigle):
+        out = []
+        for s in sigle:
+            r = I[s]
+            out.append(Riga(f"{s} - {r[4]} - {r[3]} ({r[1].lower()}, prosp. {r[2]})", r[7], r[5], None, r[6]))
+        return out
+    cap.append(Capitolo("D", "INFISSI E PORTE", [
+        Voce("D.01", "Serramenti in alluminio a taglio termico del piano primo (alloggi e corridoio)",
+             "Finestre e porte-finestre in alluminio a taglio termico colore grigio (Tabella dei colori: "
+             "infissi in alluminio colore grigio), a due ante o ad un'anta come nell'abaco, con vetrocamera "
+             "basso-emissiva (la relazione L.10 indica vetrocamera a due intercapedini), Ug ≤ 1,4 W/m²K e "
+             "trasmittanza del serramento Uw non superiore ai valori delle schede FN1-FN7 (1,58-1,65 W/m²K; "
+             "limite di legge 2,0), fattore solare circa 0,67; vetri stratificati di sicurezza nelle "
+             "porte-finestre; guarnizioni, ferramenta, controtelaio coibentato e posa a regola d'arte con "
+             "nastri sigillanti (posa qualificata UNI 11673). Il fornitore deve consegnare la dichiarazione "
+             "di prestazione con il valore Uw di ogni tipo.",
+             "m²", rig(["F1", "F2", "F3", "F4", "F5", "F6", "F7"])),
+        Voce("D.02", "Serramenti in alluminio dei locali non riscaldati (deposito e sottotetto)",
+             "Finestre e porte-finestre in alluminio colore grigio della stessa serie estetica del piano primo, "
+             "con vetrocamera e vetri stratificati di sicurezza nelle porte-finestre; ferramenta, controtelai e "
+             "posa.",
+             "m²", rig(["F8", "F9", "F10", "F11", "F12"])),
+        Voce("D.03", "Portoncino d'ingresso al corridoio comune (scheda PR2)",
+             "Portoncino d'ingresso dall'esterno al corridoio comune del piano primo, con trasmittanza "
+             "U ≤ 1,66 W/m²K (scheda PR2), serratura di sicurezza, maniglione e chiudiporta, finitura "
+             "coordinata con gli infissi.",
+             "m²", rig(["P1"])),
+        Voce("D.04", "Portoncini blindati d'ingresso agli alloggi",
+             "Portoncini blindati classe 3 (UNI EN 1627), struttura in acciaio, pannelli di rivestimento, "
+             "serratura a cilindro europeo, guarnizioni e soglia mobile; nella relazione L.10 sono considerati "
+             "porte interne (il corridoio è riscaldato).",
+             "cad", [Riga("P2 - ingressi dei 4 alloggi dal corridoio", 4)], proposta=True),
+        Voce("D.05", "Porte interne in legno",
+             "Porte interne ad un'anta in legno (scheda PR1: porta in legno di abete), telaio e coprifili, "
+             "cerniere, serratura e maniglia; misure da adattare ai vani (0,80-0,90 x 2,10 m).",
+             "cad", [Riga("P3 - piano primo, 4 per alloggio", 16), Riga("P5 - piano terra, W.C. e ripostiglio", 2)]),
+        Voce("D.06", "Portoni del deposito e del cantinato",
+             "Portoni in acciaio zincato e verniciato colore grigio (sezionali coibentati o a battente, a scelta "
+             "della D.L.), con serratura e, dove serve, porta pedonale incorporata; porte metalliche a due ante "
+             "per il cantinato.",
+             "m²", rig(["P4", "P6", "P7"])),
+    ]))
+
+    # ---------------------------------------------------------------- E. interni piano primo
+    cap.append(Capitolo("E", "OPERE INTERNE DEL PIANO PRIMO (4 alloggi e corridoio comune)", [
+        Voce("E.01", "Tramezzi in laterizio forato da 8 cm (scheda MR2)",
+             "Tramezzi interni in mattoni forati di laterizio 25 x 8 x 25 cm legati con malta bastarda, compresi "
+             "architravi dei vani porta e ammorsature. Superficie dalle schede vano della relazione L.10 (somma "
+             "delle pareti MR2, contate da entrambi i lati, divisa per due); al netto delle porte. Da "
+             "eseguire solo dove non già realizzati.",
+             "m²", [Riga("superficie pareti MR2 (665,32 m² sui due lati) / 2", 0.5, MR2)]),
+        Voce("E.02", "Controparete isolante sui setti in c.a. tra gli alloggi (scheda MR3)",
+             "Pannelli in polistirene espanso estruso XPS spessore 2 cm (senza pelle, superficie ruvida per "
+             "l'intonaco) incollati e tassellati sui setti in c.a. da 20 cm che separano gli alloggi, su "
+             "entrambe le facce, con rete porta-intonaco. Superficie dalle schede MR3 della relazione L.10.",
+             "m²", [Riga("superficie pareti MR3 (due facce)", 1, MR3)]),
+        Voce("E.03", "Intonaco civile interno a base di calce e gesso",
+             "Intonaco premiscelato a base di calce e gesso per interni, spessore 1,5-2 cm sulle pareti esterne "
+             "e sui setti (schede MR1 e MR3), circa 1 cm sui tramezzi (scheda MR2), con paraspigoli zincati, "
+             "rasato a finire; compresi i soffitti.",
+             "m²", [
+                 Riga("faccia interna dei muri esterni (MR1)", 1, MR1),
+                 Riga("tramezzi, due facce (MR2)", 1, MR2),
+                 Riga("setti tra gli alloggi, sopra la controparete (MR3)", 1, MR3),
+                 Riga("soffitti di alloggi e corridoio", 1, SUP_UTILE),
+             ]),
+        Voce("E.04", "Tinteggiatura interna",
+             "Fissativo e due mani di idropittura traspirante lavabile bianca su pareti e soffitti intonacati.",
+             "m²", [
+                 Riga("pareti e soffitti come voce E.03", 1, MR1 + MR2 + MR3 + SUP_UTILE),
+                 Riga("a dedurre pareti dei W.C. rivestite (voce E.11)", -N_WC, WC_PERIM, None, 2.20),
+             ]),
+        Voce("E.05", "Sottofondo isolante in argilla espansa sul solaio verso il deposito (scheda SL2)",
+             "Strato di argilla espansa LECA spessore 5 cm sul solaio del piano primo (verso il deposito non "
+             "riscaldato), livellato e consolidato, per il passaggio degli impianti. NB: la relazione L.10 "
+             "attribuisce a questo strato lambda 0,030 W/mK (R = 1,667 m²K/W); verificare sulla scheda del "
+             "prodotto che lo strato scelto dia questa resistenza (l'argilla espansa sfusa comune è molto "
+             "meno isolante), altrimenti usare un pannello isolante di resistenza equivalente.",
+             "m²", [Riga("superficie netta del piano primo (schede vano L.10)", 1, SUP_UTILE)]),
+        Voce("E.06", "Materassino anticalpestio CALPESTOP LECA 3 mm (scheda SL2)",
+             "Materassino acustico anticalpestio spessore 3 mm con sormonti nastrati e fascia perimetrale "
+             "desolidarizzante su tutte le pareti.",
+             "m²", [Riga("superficie netta del piano primo", 1, SUP_UTILE)]),
+        Voce("E.07", "Massetto LECAMIX FACILE spessore 5 cm (scheda SL2)",
+             "Massetto alleggerito premiscelato LECAMIX FACILE spessore 5 cm, con rete elettrosaldata se "
+             "richiesta dal produttore, staggiato e frattazzato, pronto per la posa del pavimento.",
+             "m²", [Riga("superficie netta del piano primo", 1, SUP_UTILE)]),
+        Voce("E.08", "Pavimento in gres porcellanato",
+             "Pavimento in piastrelle di gres porcellanato di prima scelta (spessore circa 10 mm come scheda "
+             "SL2), formato e colore a scelta della D.L., posato con adesivo cementizio C2 e fugato.",
+             "m²", [Riga("superficie netta del piano primo", 1, SUP_UTILE)]),
+        Voce("E.09", "Battiscopa",
+             "Battiscopa in gres coordinato al pavimento, altezza 8 cm, posato con adesivo.",
+             "m", [
+                 Riga("sviluppo pareti: (164,08 + 665,32 + 118,26) m² / 2,70 m", 1, round((MR1 + MR2 + MR3) / 2.70, 2)),
+                 Riga("a dedurre W.C. rivestiti", -N_WC, WC_PERIM),
+             ]),
+        Voce("E.10", "Rivestimento delle cucine (parete attrezzata)",
+             "Rivestimento in piastrelle di ceramica sulla parete attrezzata delle cucine, altezza 1,60 m, "
+             "lunghezza circa 3,00 m per alloggio.",
+             "m²", [Riga("4 cucine: 3,00 x 1,60", 4, 3.00, None, 1.60)], proposta=True),
+        Voce("E.11", "Rivestimento dei W.C.",
+             "Rivestimento in piastrelle di ceramica smaltata posate con adesivo C2 su tutte le pareti dei W.C., "
+             "altezza 2,20 m, con profili angolari.",
+             "m²", [
+                 Riga("4 W.C. (1,80 x 3,50 con antibagno): perimetro 10,60 x 2,20", N_WC, WC_PERIM, None, 2.20),
+                 Riga("a dedurre porte 0,90 x 2,10", -N_WC, 0.90, None, 2.10),
+             ], proposta=True),
+    ]))
+
+    # ---------------------------------------------------------------- F. solaio del sottotetto
+    cap.append(Capitolo("F", "SOLAIO DEL SOTTOTETTO (verso il sottotetto non riscaldato)", [
+        Voce("F.01", "Sottofondo isolante in argilla espansa sul solaio del sottotetto",
+             "Come voce E.05, sul solaio tra gli alloggi e il sottotetto: la relazione L.10 considera per "
+             "questo solaio la stessa stratigrafia (U = 0,60 W/m²K verificata). Senza questo strato la "
+             "verifica non è rispettata.",
+             "m²", [Riga("superficie sopra gli alloggi e il corridoio (schede vano L.10)", 1, SUP_UTILE)]),
+        Voce("F.02", "Massetto LECAMIX FACILE spessore 5 cm sul solaio del sottotetto",
+             "Come voce E.07. Il pavimento del sottotetto è facoltativo (incide in modo trascurabile sulla "
+             "trasmittanza).",
+             "m²", [Riga("superficie sopra gli alloggi e il corridoio", 1, SUP_UTILE)]),
+    ]))
+    return cap
+
+
+def abaco():
+    return [Infisso(*r) for r in INF]
+
+
+NOTE = [
+    ("Fonti delle misure", "Misure lette sul DWG di progetto: Tav. 2 (piante, prospetti e sezioni a 1:100) e "
+     "Tav. 7 (sezione A-A a 1:50: interpiani 3,26 - 4,26 - 2,96 m, solai 0,26 m, falde al 35%). Superfici "
+     "interne di muri, tramezzi, setti e pavimenti dalle 27 schede vano della relazione ex Legge 10 (TerMus). "
+     "Stratigrafie e trasmittanze dalle schede MR1, MR2, MR3, SL1, SL2, FN1-FN7, PR1, PR2."),
+    ("Criteri di misura", "Intonaci esterni vuoto per pieno, deducendo i vani maggiori di 4 m² e "
+     "computando le loro riquadrature. Cappotto al netto di tutti i vani, con i risvolti a parte (voce C.02). "
+     "Copertura misurata in falda (proiezione orizzontale x 1,0595 per la pendenza del 35%)."),
+    ("Prima dell'ordine", "Il fabbricato è al rustico: tutte le misure di infissi, davanzali, soglie e "
+     "ringhiere vanno verificate sui vani murari reali prima degli ordini."),
+    ("!Infissi: progetto e L.10 non coincidono", "Nella relazione L.10 alcune finestre hanno misure diverse dai "
+     "prospetti di progetto: cucina all. 3 3,20 x 1,40 (prospetto 3,00 x 1,40); cucina all. 2 2,70 x 2,40 "
+     "(prospetto 2,00 x 2,40); corridoio 1,40 x 1,40 (prospetto 1,30 x 1,40); ingresso comune circa 0,90 x 2,10 "
+     "(prospetto 1,30 x 2,40); mancano le finestre dei W.C. degli alloggi 3 e 4. Il computo segue i prospetti. "
+     "A fine lavori la relazione L.10 / APE va allineata a quanto realmente posato."),
+    ("!Cappotto lambda 0,022", "La scheda MR1 descrive 'polistirene espanso' ma usa lambda 0,022 W/mK, valore "
+     "che il polistirene non raggiunge (EPS 0,031-0,036). Per rispettare la relazione servono pannelli PIR o "
+     "fenolici da 3 cm, oppure un isolante di resistenza almeno uguale (R ≥ 1,36 m²K/W, es. EPS grafitato "
+     "da 5 cm): in questo caso controllare risvolti, davanzali e profili di partenza."),
+    ("!Argilla espansa lambda 0,030", "Le schede SL1/SL2 attribuiscono all'argilla espansa LECA lambda 0,030 "
+     "W/mK (R 1,667 m²K/W per 5 cm). Verificare il prodotto: se lo strato reale isola meno, la verifica dei "
+     "solai non è rispettata e serve un isolante equivalente."),
+    ("Proposte (in giallo)", "Voci o dati non indicati negli elaborati: numero dei pluviali, materiale di "
+     "davanzali e soglie, portoncini blindati, altezze dei rivestimenti di W.C. e cucine. Da confermare."),
+    ("Esclusi dal computo", "Impianti (elettrico, idrico-sanitario, scarichi, riscaldamento con pompa di calore "
+     "e radiatori, fotovoltaico 9 kW, solare termico) e apparecchi sanitari; finiture interne di deposito, "
+     "cantinato e vano scala; rivestimento della scala esterna; parapetti dei cortili del cantinato; "
+     "sistemazioni esterne e recinzioni; oscuranti (non previsti nei prospetti)."),
+]
+
+
+def main() -> int:
+    base = QUI.parent
+    ints = json.loads((base / "input" / "intestazione.json").read_text(encoding="utf-8"))
+    c = Computo(ints["titolo"], [tuple(x) for x in ints["righe"]], voci(), abaco(), NOTE)
+    out = base / "output" / "computo_metrico_M001.xlsx"
+    scrivi_computo(c, out)
+    print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
