@@ -258,3 +258,17 @@ def test_c007_due_piani_porte_chiuse(tmp_path):
     assert pezzetti(out["dxf"]) == [] and locali_aperti(d, out["dxf"]) == []
     pt, pp = piante(d)
     assert abs(sum(p.area for p in locali(pt)) - 40.76) < 0.3 and len(locali(pp)) == 5
+
+
+def test_piante_separate_un_dwg_per_piano_con_origine_zero(tmp_path):
+    """BlumatiCAD Energy lavora a livelli: ogni piano si importa da solo e i piani devono sovrapporsi."""
+    import ezdxf
+    from ezdxf import bbox
+    from rilievo.assi import carica, piante_separate
+    d = carica(Path(__file__).parents[1] / "pratiche" / "C007" / "modello" / "assi.yaml")
+    out = piante_separate(d, tmp_path, "t")
+    assert len(out) == 2
+    ext = [bbox.extents(ezdxf.readfile(o["dxf"]).modelspace()) for o in out]
+    for e in ext:
+        assert abs(e.extmin.x) < 0.5 and abs(e.extmin.y) < 0.5
+    assert abs(ext[0].extmax.x - ext[1].extmax.x) < 0.5

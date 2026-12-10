@@ -288,6 +288,10 @@ def cmd_assi(a) -> int:
     for k in ("dxf", "dwg"):
         if k in out:
             print(f"{k}: {out[k]}")
+    if getattr(a, "separati", False) and len(piante(d)) > 1:
+        from .assi import piante_separate
+        for i, o in enumerate(piante_separate(d, base / "output", base.resolve().name, versione=a.versione_dwg)):
+            print(f"piano {i + 1} da solo (origine 0,0): {o.get('dwg', o['dxf'])}")
     corti = pezzetti(out["dxf"])
     for a_, b_ in corti:
         print(f"ATTENZIONE pezzetto di muro sotto i 9 cm: {a_} -> {b_}")
@@ -373,6 +377,8 @@ def main(argv=None) -> int:
     s = sp.add_parser("assi", help="pianta per APE dagli assi dei muri (modello/assi.yaml), in metri, AutoCAD 2000")
     s.add_argument("pratica")
     s.add_argument("--versione-dwg", default="ACAD2000")
+    s.add_argument("--separati", action="store_true",
+                   help="anche un DWG per piano, tutti con origine 0,0 (da importare uno per livello)")
     s.set_defaults(f=cmd_assi)
     s = sp.add_parser("quota-pdf", help="disegna le quote sul PDF di una planimetria catastale (+ pagina in scala)")
     s.add_argument("pdf")

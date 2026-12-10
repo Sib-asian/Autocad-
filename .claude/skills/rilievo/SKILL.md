@@ -42,6 +42,8 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
   `spessori_contorno`; tramezzi e pilastri `[a, b, spessore]`; piu' unita' in un DWG con `piante:` (lezione C006).
   Sempre: sovrapporre il DXF alla scansione e guardare ogni faccia; pilastri = riquadri che sporgono nei vani.
 - Piante per APE SEMPRE con `aperture_chiuse: true`: porte con linee sulle facce, anta e arco; ogni locale
+- Pianta APE su piu' piani: `rilievo assi <pratica> --separati` e consegnare anche un DWG per piano (origine 0,0),
+  da importare uno per livello in BlumatiCAD Energy (lezione C007).
   contorno chiuso (controllo automatico di `rilievo assi`). Piu' piani: stesso ingombro esterno (lezione C007).
 
 ## Completare tavole di un DWG esistente (lezione T001)

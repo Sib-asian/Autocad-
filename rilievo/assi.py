@@ -298,6 +298,17 @@ def pianta_ape_da_assi(d: dict, cartella: str | Path, nome: str, versione: str =
     return out
 
 
+def piante_separate(d: dict, cartella: str | Path, nome: str, versione: str = "ACAD2000") -> list[dict]:
+    """Un DWG per ogni pianta, tutte con origine 0,0: per programmi a livelli (BlumatiCAD Energy) che
+    sovrappongono i piani. Il file unico affianca i piani; questi si importano uno per livello (lezione C007)."""
+    out = []
+    for i, p in enumerate(piante(d)):
+        q = {k: v for k, v in d.items() if k != "piante"}
+        q["piante"] = [{**p, "origine": [0.0, 0.0]}]
+        out.append(pianta_ape_da_assi(q, cartella, f"{nome}_piano{i + 1}", versione=versione))
+    return out
+
+
 def locali(d: dict) -> list[Polygon]:
     """Superfici calpestabili: l'interno del contorno meno i muri (i vani delle porte uniscono i locali,
     quindi si calcolano sulla massa senza tagli). Con piu' piante, quelle della prima: vedi `piante`."""
