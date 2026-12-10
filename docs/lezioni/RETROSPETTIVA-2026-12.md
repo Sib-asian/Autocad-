@@ -21,3 +21,8 @@ Letta da ingegnere: non i singoli errori (sono nelle lezioni), ma gli schemi che
 ## Cosa resta da fare (prossime pratiche)
 - Planimetrie DOCFA dal nostro DWG (formato e stile del catasto).
 - Riconoscimento automatico delle porte nei catastali (oggi si chiudono a mano con PORTE).
+
+## Aggiunta 10/12: parti dell'unita' escluse per ipotesi
+- C006: una striscia dentro il contorno dell'unita' (corridoio con scala privata) esclusa come "vano scala
+  condominiale". Si disegna tutto quello che il contorno dell'unita' racchiude; escludere solo se il catastale
+  lo separa davvero, e dirlo chiaramente nella consegna.

@@ -7,7 +7,7 @@ Qui si parte dagli **assi** letti a mano sul catastale raddrizzato (rette, quind
 - `contorno`: anello degli assi dei muri esterni (spessore `esterni`, di norma 30 cm);
 - `tramezzi`: segmenti d'asse dei muri interni (spessore `interni`, di norma 10 cm), con gli estremi sugli assi
   dei muri in cui si innestano;
-- `porte_interne` (vani liberi), `finestre`, `ingresso` (con anta e arco), `balconi` (solo il bordo libero).
+- `porte_interne` (vani liberi; con `aperture_chiuse` anta e arco, o solo le facce con `anta: false`), `finestre`, `ingresso` (con anta e arco), `balconi` (solo il bordo libero).
 
 Tutte le coordinate sono in metri, y verso l'alto. Il risultato e' la pianta "solo disegno" per Blumatica e
 simili: un layer bianco, linee normali, niente scritte ne' quote, AutoCAD 2000, in metri (lezioni C001-C003).
@@ -180,7 +180,7 @@ def geometria(d: dict) -> dict:
         nn = np.array([-uu[1], uu[0]])
         if p.get("verso") is not None and float(np.dot(np.asarray(p["verso"], float) - (a + b) / 2, nn)) < 0:
             nn = -nn
-        porte.append((a, b, nn, muro[2], cern))
+        porte.append((a, b, nn, muro[2], cern if p.get("anta", True) else None))
     for f in d.get("finestre", []):
         muro = _muro_di((np.add(f["da"], f["a"])) / 2, segs)
         a, b, _ = vano(f["da"], f["a"], muro)
@@ -276,6 +276,10 @@ def _disegna(msp, g: dict, att: dict, origine) -> None:
         porta(a, b, n, sp, g.get("chiuse"))
     if g.get("chiuse"):  # porte interne disegnate (con aperture_chiuse); altrimenti restano vani liberi
         for a, b, n, sp, cern in g["porte"]:
+            if cern is None:  # senza anta (basculante, portone scorrevole): solo le facce del muro, vano chiuso
+                for k in (-sp / 2, sp / 2):
+                    msp.add_line(T(a + n * k), T(b + n * k), dxfattribs=att)
+                continue
             if cern == "a":
                 a, b = b, a
             porta(a, b, n, sp, True)

@@ -25,3 +25,17 @@ Pratica C006 (09/12/2026). Due planimetrie catastali a 1:200 dello stesso fabbri
   quella sul pianerottolo, con anta e arco.
 - Riga sottile singola dentro il W.C. senza porta: non e' un muro (chiedere se e' un antibagno).
 - Garage: faccia interna dal catastale, muri da 30 cm; crocetta sul lato est = accesso (vano 2,20 m senza anta).
+
+## Seconda consegna (10/12/2026): mancava un pezzo
+- L'utente: "non era completa perche' mancava un pezzo che doveva esserci". Era la **striscia a ovest**
+  (corridoio d'ingresso, 17,8 m2, con la scala che sale dal piano terra): l'avevo esclusa come "vano scala
+  condominiale". Invece e' chiusa dai muri dell'unita' (muro esterno da 30 cm con finestra a ovest e a nord) e
+  la freccia della scala parte dal basso: e' la scala privata d'accesso. Totale da 101,3 a 119,1 m2.
+- Errore di metodo: ho tolto una parte disegnata **dentro il contorno dell'unita'** in base a un'ipotesi
+  ("e' condominiale") senza segnalarla tra le domande in modo evidente. Regola: si disegna tutto cio' che il
+  catastale racchiude nel contorno dell'unita'; una parte la si esclude solo se il catastale la separa (linea
+  di confine, scritta "vano scala comune", altro subalterno) e lo si dice nella consegna come scelta.
+- Rifatta con `aperture_chiuse: true` (porte con anta e arco, ogni vano chiuso). La basculante del garage
+  (2,20 m) e' una porta con `anta: false`: solo le due facce del muro, niente arco da 2,20 m.
+- Controllo: sovrapposizione del DXF alla scansione sulla striscia (facce entro 1 px), 0 pezzetti, tutti i
+  locali chiusi. Test aggiornato (10 locali, 119,1 m2) e test nuovo della porta senza anta.

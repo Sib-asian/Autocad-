@@ -226,8 +226,24 @@ def test_c006_due_piante_in_un_dwg(tmp_path):
     assert min(xs) >= -0.01 and max(xs) > 14.0  # il garage sta a destra dell'appartamento
     app, gar = piante(d)
     s_app = sorted(p.area for p in locali(app))
-    assert len(s_app) == 9 and abs(sum(s_app) - 101.25) < 0.5
+    # v2: compreso il corridoio d'ingresso a ovest con la scala (17,8 m2), che la prima consegna aveva lasciato
+    # fuori scambiandolo per vano scala condominiale
+    assert len(s_app) == 10 and abs(sum(s_app) - 119.1) < 0.5 and 17.3 < s_app[-3] < 18.3
     assert abs(sum(p.area for p in locali(gar)) - 14.30) < 0.1
+    from rilievo.assi import locali_aperti
+    assert locali_aperti(d, out["dxf"]) == []  # porte, finestre e basculante chiudono ogni vano
+
+
+def test_porta_senza_anta_chiude_il_vano_senza_arco(tmp_path):
+    """Basculante del garage (C006 v2): solo le due facce del muro, niente anta da 2,20 m."""
+    import ezdxf
+    from rilievo.assi import locali_aperti, pianta_ape_da_assi
+    d = {"spessori": {"esterni": 0.30, "interni": 0.10}, "aperture_chiuse": True,
+         "contorno": [[0, 0], [6, 0], [6, 4], [0, 4]],
+         "porte_interne": [{"centro": [6, 2], "larghezza": 2.2, "anta": False}]}
+    out = pianta_ape_da_assi(d, tmp_path, "garage")
+    assert locali_aperti(d, out["dxf"]) == []
+    assert len(ezdxf.readfile(out["dxf"]).modelspace().query("ARC")) == 0
 
 
 def test_porte_chiuse_ogni_locale_e_un_contorno_chiuso(tmp_path):
