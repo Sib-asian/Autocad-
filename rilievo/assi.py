@@ -127,7 +127,7 @@ def geometria(d: dict) -> dict:
             ext.append(max(altri) / 2 if altri else 0.0)
         pezzi.append(_rettangolo(a - u * ext[0], b + u * ext[1], sp / 2))
     massa = unary_union(pezzi).intersection(fuori)
-    tagli, finestre, ingresso = [], [], None
+    tagli, finestre, ingresso, porte = [], [], None, []
 
     def facce(muro):
         """Posizioni (lungo l'asse del muro) delle facce dei muri che vi s'innestano o lo incrociano."""
@@ -170,8 +170,17 @@ def geometria(d: dict) -> dict:
         w = p.get("larghezza", 0.80)
         c = np.asarray(p["centro"], float)
         u0 = (muro[1] - muro[0]) / np.linalg.norm(muro[1] - muro[0])
-        a, b, _ = vano(c - u0 * w / 2, c + u0 * w / 2, muro)
+        a, b, uu = vano(c - u0 * w / 2, c + u0 * w / 2, muro)
         tagli.append(_rettangolo(a, b, muro[2] / 2 + 0.01))
+        # cerniera dalla parte del muro piu' vicino (l'anta aperta resta lungo il muro), salvo indicazione
+        s_a = float(np.dot(a - muro[0], uu))
+        s_b = float(np.dot(b - muro[0], uu))
+        ff = [f for f in sum(facce(muro), ())] or [s_a - 9, s_b + 9]
+        cern = p.get("cerniera") or ("da" if min(abs(s_a - f) for f in ff) <= min(abs(s_b - f) for f in ff) else "a")
+        nn = np.array([-uu[1], uu[0]])
+        if p.get("verso") is not None and float(np.dot(np.asarray(p["verso"], float) - (a + b) / 2, nn)) < 0:
+            nn = -nn
+        porte.append((a, b, nn, muro[2], cern))
     for f in d.get("finestre", []):
         muro = _muro_di((np.add(f["da"], f["a"])) / 2, segs)
         a, b, _ = vano(f["da"], f["a"], muro)
@@ -196,7 +205,7 @@ def geometria(d: dict) -> dict:
         libero = LineString(pl).difference(fuori.buffer(0.005, **MITRA))
         bordi += [g for g in getattr(libero, "geoms", [libero]) if g.length > 0.05]
     return {"massa": massa, "anello": anello, "fuori": fuori, "finestre": finestre, "ingresso": ingresso,
-            "balconi": bordi}
+            "balconi": bordi, "porte": porte, "chiuse": bool(d.get("aperture_chiuse"))}
 
 
 def _pulisci(pts, chiusa: bool, tol: float = 0.0005) -> list:
@@ -207,10 +216,11 @@ def _pulisci(pts, chiusa: bool, tol: float = 0.0005) -> list:
 def piante(d: dict) -> list[dict]:
     """Le piante del file: una sola (il file stesso) o l'elenco `piante` (piu' unita' nello stesso DWG, pratica
     C006), ognuna con `nome` e `origine` (dove va lo spigolo esterno in basso a sinistra, in metri); gli
-    `spessori` non indicati si prendono dal file."""
+    `spessori` e `aperture_chiuse` non indicati si prendono dal file."""
     if "piante" not in d:
         return [d]
-    return [{"spessori": d.get("spessori"), **p} for p in d["piante"]]
+    comuni = {k: v for k, v in d.items() if k in ("spessori", "aperture_chiuse")}
+    return [{**comuni, **p} for p in d["piante"]]
 
 
 def disegna_dxf(d: dict, dxf: str | Path) -> dict:
@@ -247,16 +257,28 @@ def _disegna(msp, g: dict, att: dict, origine) -> None:
         n = np.array([-u[1], u[0]])
         for k in (-sp / 2, sp / 2, -0.01, 0.01):
             msp.add_line(T(a + n * k), T(b + n * k), dxfattribs=att)
-    if g["ingresso"] is not None:  # anta aperta a 90 gradi verso l'interno e arco di apertura
-        a, b, n, sp = g["ingresso"]
+    def porta(a, b, n, sp, chiudi):
+        """Anta aperta a 90 gradi dalla cerniera `a` verso n, arco di apertura; con `chiudi` anche le due linee
+        sulle facce del muro, cosi' ogni locale resta un contorno chiuso (pratica C007, per Blumatica)."""
+        if chiudi:
+            for k in (-sp / 2, sp / 2):
+                msp.add_line(T(a + n * k), T(b + n * k), dxfattribs=att)
         w = float(np.linalg.norm(b - a))
         cern = a + n * sp / 2
-        punta = cern + n * w
-        msp.add_line(T(cern), T(punta), dxfattribs=att)
+        msp.add_line(T(cern), T(cern + n * w), dxfattribs=att)
         ang_b = math.degrees(math.atan2(*(b - a)[::-1]))
         ang_p = math.degrees(math.atan2(n[1], n[0]))
         s, e = (ang_b, ang_p) if (ang_p - ang_b) % 360 < 180 else (ang_p, ang_b)
         msp.add_arc(T(cern), w, s, e, dxfattribs=att)
+
+    if g["ingresso"] is not None:  # anta aperta a 90 gradi verso l'interno e arco di apertura
+        a, b, n, sp = g["ingresso"]
+        porta(a, b, n, sp, g.get("chiuse"))
+    if g.get("chiuse"):  # porte interne disegnate (con aperture_chiuse); altrimenti restano vani liberi
+        for a, b, n, sp, cern in g["porte"]:
+            if cern == "a":
+                a, b = b, a
+            porta(a, b, n, sp, True)
     for ln in g["balconi"]:
         msp.add_lwpolyline(_pulisci([T(p) for p in ln.coords], False), dxfattribs=att)
 
@@ -284,6 +306,27 @@ def locali(d: dict) -> list[Polygon]:
     g = geometria(d2)
     vuoti = g["fuori"].difference(g["massa"])
     return [p for p in getattr(vuoti, "geoms", [vuoti]) if p.area > 0.5 and g["anello"].contains(p.centroid)]
+
+
+def locali_aperti(d: dict, dxf: str | Path, tol: float = 0.02) -> list[tuple[str, float]]:
+    """Con `aperture_chiuse`: i locali che nel DXF non sono un contorno chiuso (le linee delle porte e delle
+    finestre devono chiudere ogni vano, come vuole Blumatica; pratica C007). Restituisce (pianta, m2)."""
+    from shapely.ops import polygonize
+    doc = ezdxf.readfile(str(dxf))
+    linee = []
+    for e in doc.modelspace():
+        if e.dxftype() == "LWPOLYLINE":
+            p = [(q[0], q[1]) for q in e.get_points()]
+            linee.append(LineString(p + p[:1] if e.closed else p))
+        elif e.dxftype() == "LINE":
+            linee.append(LineString([(e.dxf.start.x, e.dxf.start.y), (e.dxf.end.x, e.dxf.end.y)]))
+    aree = [f.area for f in polygonize(unary_union(linee))]
+    out = []
+    for p in piante(d):
+        for loc in locali(p):
+            if not any(abs(a - loc.area) < tol for a in aree):
+                out.append((p.get("nome", "Pianta"), round(loc.area, 2)))
+    return out
 
 
 def pezzetti(dxf: str | Path, minimo: float = 0.09) -> list[tuple]:

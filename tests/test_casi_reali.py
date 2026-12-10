@@ -228,3 +228,33 @@ def test_c006_due_piante_in_un_dwg(tmp_path):
     s_app = sorted(p.area for p in locali(app))
     assert len(s_app) == 9 and abs(sum(s_app) - 101.25) < 0.5
     assert abs(sum(p.area for p in locali(gar)) - 14.30) < 0.1
+
+
+def test_porte_chiuse_ogni_locale_e_un_contorno_chiuso(tmp_path):
+    """C007: con aperture_chiuse le porte hanno le linee sulle facce del muro, l'anta e l'arco: in Blumatica
+    ogni vano deve essere un contorno chiuso."""
+    import ezdxf
+    from rilievo.assi import locali_aperti, pianta_ape_da_assi
+    d = {"spessori": {"esterni": 0.30, "interni": 0.10},
+         "contorno": [[0, 0], [6, 0], [6, 4], [0, 4]],
+         "tramezzi": [[[3, 0], [3, 4]]],
+         "porte_interne": [{"centro": [3, 2], "larghezza": 0.8, "verso": [4, 2]}],
+         "ingresso": {"da": [0, 1], "a": [0, 1.9]}}
+    out = pianta_ape_da_assi(d, tmp_path, "aperta")
+    assert locali_aperti({**d, "aperture_chiuse": True}, out["dxf"])  # senza: la porta lascia il vano aperto
+    out = pianta_ape_da_assi({**d, "aperture_chiuse": True}, tmp_path, "chiusa")
+    assert locali_aperti({**d, "aperture_chiuse": True}, out["dxf"]) == []
+    tipi = [e.dxftype() for e in ezdxf.readfile(out["dxf"]).modelspace()]
+    assert tipi.count("ARC") == 2  # porta interna e ingresso con l'arco di apertura
+
+
+C007 = Path(__file__).parents[1] / "pratiche" / "C007" / "modello" / "assi.yaml"
+
+
+def test_c007_due_piani_porte_chiuse(tmp_path):
+    from rilievo.assi import carica, locali, locali_aperti, pezzetti, pianta_ape_da_assi, piante
+    d = carica(C007)
+    out = pianta_ape_da_assi(d, tmp_path, "C007")
+    assert pezzetti(out["dxf"]) == [] and locali_aperti(d, out["dxf"]) == []
+    pt, pp = piante(d)
+    assert abs(sum(p.area for p in locali(pt)) - 40.76) < 0.3 and len(locali(pp)) == 5

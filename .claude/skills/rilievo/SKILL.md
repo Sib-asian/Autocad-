@@ -41,6 +41,8 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
 - Muri del perimetro di spessore diverso (es. verso vano scala o lavanderia): `contorno_esterno` +
   `spessori_contorno`; tramezzi e pilastri `[a, b, spessore]`; piu' unita' in un DWG con `piante:` (lezione C006).
   Sempre: sovrapporre il DXF alla scansione e guardare ogni faccia; pilastri = riquadri che sporgono nei vani.
+- Piante per APE SEMPRE con `aperture_chiuse: true`: porte con linee sulle facce, anta e arco; ogni locale
+  contorno chiuso (controllo automatico di `rilievo assi`). Piu' piani: stesso ingombro esterno (lezione C007).
 
 ## Completare tavole di un DWG esistente (lezione T001)
 

@@ -1,0 +1,95 @@
+pratica: C007
+nota: Assi letti sulla planimetria catastale (1 px = 2,54 cm, scala dalla barra '10 metri'); misure +/- 3 cm. Stesso
+  ingombro esterno ai due piani; spessori dei muri come disegnati; porte chiuse (Blumatica).
+spessori: {esterni: 0.3, interni: 0.1}
+aperture_chiuse: true
+piante:
+- nome: Piano terra (h 3,05)
+  origine: [0.0, 0.0]
+  contorno_esterno:
+  - [2.9851, -2.4073]
+  - [8.93, -2.4073]
+  - [8.93, -10.3181]
+  - [2.9851, -10.3181]
+  spessori_contorno: [0.1861, 0.1949, 0.2521, 0.228]
+  tramezzi:
+  - - [5.6007, -2.5003]
+    - [5.6007, -4.0462]
+    - 0.1016
+  - - [3.0991, -4.0462]
+    - [5.6007, -4.0462]
+    - 0.1524
+  porte_interne:
+  - centro: [3.8456, -4.0462]
+    larghezza: 0.7
+    verso: [3.8456, -3.302]
+  - centro: [3.0991, -4.6736]
+    larghezza: 0.8
+    verso: [4.064, -4.6736]
+  finestre:
+  - da: [3.4036, -2.5003]
+    a: [3.9624, -2.5003]
+    tipo: finestra
+  - da: [5.715, -2.5003]
+    a: [6.3754, -2.5003]
+    tipo: finestra
+  - da: [8.8325, -4.5974]
+    a: [8.8325, -5.9436]
+    tipo: finestra
+  - da: [6.223, -10.1921]
+    a: [7.6073, -10.1921]
+    tipo: portafinestra
+  ingresso:
+    da: [3.0991, -8.2677]
+    a: [3.0991, -9.0932]
+- nome: Piano primo (h media 2,00)
+  origine: [8.0, 0.0]
+  contorno_esterno:
+  - [3.0347, -3.1807]
+  - [8.9795, -3.1807]
+  - [8.9795, -11.0915]
+  - [3.0347, -11.0915]
+  spessori_contorno: [0.2229, 0.2699, 0.2534, 0.2572]
+  tramezzi:
+  - - [4.7054, -3.2922]
+    - [4.7054, -7.5946]
+  - - [3.1633, -7.5946]
+    - [5.7391, -7.5946]
+    - 0.1168
+  - - [5.7391, -4.2621]
+    - [5.7391, -10.9649]
+  - - [5.7391, -4.2621]
+    - [8.8446, -4.2621]
+    - 0.2032
+  - - [5.7391, -6.6243]
+    - [8.8446, -6.6243]
+    - 0.1778
+  porte_interne:
+  - centro: [4.7054, -6.8834]
+    larghezza: 0.8
+    verso: [3.81, -6.8834]
+  - centro: [5.7391, -5.8674]
+    larghezza: 0.8
+    verso: [7.112, -5.8674]
+  - centro: [5.7391, -7.1628]
+    larghezza: 0.7
+    verso: [7.112, -7.1628]
+  - centro: [5.1943, -7.5946]
+    larghezza: 0.7
+    verso: [5.1943, -8.89]
+  finestre:
+  - da: [3.5814, -3.2922]
+    a: [4.2164, -3.2922]
+    tipo: finestra
+  - da: [4.8514, -3.2922]
+    a: [5.3594, -3.2922]
+    tipo: finestra
+  - da: [8.8446, -5.207]
+    a: [8.8446, -6.3246]
+    tipo: finestra
+  - da: [4.064, -10.9649]
+    a: [5.207, -10.9649]
+    tipo: portafinestra
+  - da: [6.5024, -10.9649]
+    a: [7.7978, -10.9649]
+    tipo: portafinestra

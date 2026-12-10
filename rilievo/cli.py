@@ -276,7 +276,7 @@ def cmd_banco(a) -> int:
 
 def cmd_assi(a) -> int:
     """Pianta per APE dagli assi dei muri (modello/assi.yaml): catastali con muri inclinati (lezione C003)."""
-    from .assi import carica, locali, pezzetti, pianta_ape_da_assi, piante
+    from .assi import carica, locali, pezzetti, pianta_ape_da_assi, piante  # noqa: F401
     base = Path(a.pratica)
     d = carica(base / "modello" / "assi.yaml")
     out = pianta_ape_da_assi(d, base / "output", base.resolve().name, versione=a.versione_dwg)
@@ -291,7 +291,15 @@ def cmd_assi(a) -> int:
     corti = pezzetti(out["dxf"])
     for a_, b_ in corti:
         print(f"ATTENZIONE pezzetto di muro sotto i 9 cm: {a_} -> {b_}")
-    return 1 if corti else 0
+    aperti = []
+    if d.get("aperture_chiuse"):
+        from .assi import locali_aperti
+        aperti = locali_aperti(d, out["dxf"])
+        for nome, area in aperti:
+            print(f"ATTENZIONE locale non chiuso nel disegno: {nome}, {area} m2")
+        if not aperti:
+            print("Tutti i locali sono contorni chiusi (porte e finestre chiudono i vani).")
+    return 1 if corti or aperti else 0
 
 
 def cmd_quota_pdf(a) -> int:
