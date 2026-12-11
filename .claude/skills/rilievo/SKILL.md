@@ -135,3 +135,8 @@ Schemi d'errore e motivi: `docs/lezioni/RETROSPETTIVA-2026-12.md`.
 - Le dimensioni scritte dentro un locale sono **interne**; gli assi dei muri si ricavano aggiungendo meta' spessore.
 - Un valore barrato non vale; vale quello riscritto accanto. Una cifra illeggibile e' una domanda, mai una stima.
 - Profili di pratica e contenuti tipici: [../../../docs/guida/pratiche.md](../../../docs/guida/pratiche.md).
+
+- **Tavola "come l'esempio" (T002)**: l'esempio dello studio fornisce layout, cartiglio E specifiche
+  (materiali, piastre, bulloni, saldature): usarle come dati di progetto in nero; i profili si prendono
+  dagli esecutivi. Originali del cliente intatti (controllo per handle), tavola in un riquadro accanto,
+  controllo visivo ingrandito di ogni vista. Lezione `docs/lezioni/T002-tavola-tettoia-da-esempio.md`.
