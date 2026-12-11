@@ -35,3 +35,19 @@ copiato dall'esempio con oggetto e titolo aggiornati.
 
 ## Esito
 Consegnata la tavola unica (DWG AutoCAD 2000), originali intatti (66 entita' su 66).
+
+## Revisione da ingegnere (richiesta dell'utente: "deve essere perfetta")
+Errori trovati nella prima consegna, da controllare SEMPRE in una tettoia/copertura:
+1. **Copertura piana**: gli esecutivi danno una sola quota d'imposta (+2,80), ma un pannello coibentato
+   piano non scola. L'esempio aveva la pendenza (pilastri di altezza diversa). Scelta: +2,80 sul lato dello
+   sbalzo (quota degli esecutivi, altezza minima invariata) e +2,90 sul lato opposto = 3,6%, verso lo
+   sbalzo; gronda e pluviale. In sezione e prospetto: pannello inclinato, quote 2,80/2,90/2,95.
+2. **Piastra di base incompatibile con il profilo**: la 250x250 con fori a 3 cm va bene col 120 dell'esempio
+   (35 mm tra foro e faccia), non col 150 degli esecutivi (rondella contro la saldatura). Regola: tenere la
+   distanza foro-faccia dell'esempio -> piastra 300x300, fori a 4 cm (e >= 1,2 d0 dal bordo).
+3. **Nord non noto**: nessun simbolo nel DWG -> niente "prospetto sud" / "SUD-NORD"; i lati si chiamano con
+   i pilastri (lato P4-P6). Chiedere il Nord all'utente.
+4. Quote altimetriche a 10-15 cm di distanza a 1:50 si sovrappongono: una sola quota con simbolo, l'altra
+   come quota lineare.
+5. Confrontare sempre le misure dello schizzo del cliente con gli esecutivi: qui 5,05/2,41/2,50 sono le
+   luci tra le piastre da 25 cm (interassi meno 25 cm), quindi coerenti.
