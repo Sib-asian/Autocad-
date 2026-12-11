@@ -26,3 +26,15 @@ Letta da ingegnere: non i singoli errori (sono nelle lezioni), ma gli schemi che
 - C006: una striscia dentro il contorno dell'unita' (corridoio con scala privata) esclusa come "vano scala
   condominiale". Si disegna tutto quello che il contorno dell'unita' racchiude; escludere solo se il catastale
   lo separa davvero, e dirlo chiaramente nella consegna.
+
+## Aggiunta 11/12: buchi nei dati riempiti con scelte mie (T002)
+| Schema | Dove | Rimedio |
+|---|---|---|
+| Un dato manca e lo "scelgo" io invece di chiederlo | T002: pendenza +2,90 (era 3,20), Nord ("prospetto sud") | Si cerca in TUTTI i file; se non c'e', si chiede subito, nella prima consegna, invece di inventare |
+| Correggo una misura data dal cliente perche' "sarebbe meglio" | T002: piastra 25x25 -> 30x30 | Le misure dello schizzo/esempio/esecutivi non si cambiano; il dubbio si dice in una riga, decide l'utente |
+| Aggiungo elementi che nessuno ha chiesto | T002: gronda e pluviale | Si disegna solo cio' che ha una fonte; le aggiunte si propongono a parole |
+
+**Controllo automatico**: `rilievo fonti pratiche/<P>/modello/fonti.yaml`. Ogni dato della tavola ha la sua
+fonte (esecutivi, esempio, schizzo, utente, catastale...). Blocca: fonte "scelta/ipotesi/proposta", fonti
+in conflitto non decise dall'utente; elenca i dati mancanti da chiedere. Si compila mentre si legge il
+materiale e si lancia prima di ogni consegna di una tavola composta.

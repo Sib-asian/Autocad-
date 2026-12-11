@@ -288,3 +288,30 @@ def test_piante_separate_un_dwg_per_piano_con_origine_zero(tmp_path):
     for e in ext:
         assert abs(e.extmin.x) < 0.5 and abs(e.extmin.y) < 0.5
     assert abs(ext[0].extmax.x - ext[1].extmax.x) < 0.5
+
+
+def test_t002_registro_fonti_blocca_dati_inventati_e_conflitti():
+    """T002: pendenza +2,90, piastra 30x30 e gronda erano scelte mie: il controllo deve fermarle."""
+    from rilievo.fonti import controlla
+    reg = {"dati": [
+        {"nome": "altezza lato P1-P3", "valore": 2.90, "fonte": "scelta"},
+        {"nome": "gronda", "valore": "si", "fonte": "proposta"},
+        {"nome": "piastra", "valore": "300x300", "fonte": "esecutivi"},
+        {"nome": "piastra", "valore": "250x250", "fonte": "schizzo"},
+        {"nome": "acciaio", "valore": "S235", "fonte": "esempio"},
+    ], "mancanti": ["Nord"]}
+    p = " | ".join(controlla(reg))
+    assert "altezza lato P1-P3" in p and "gronda" in p and "piastra" in p and "Nord" in p
+    assert "acciaio" not in p
+    # quando l'utente decide, il conflitto e' risolto
+    ok = {"dati": [{"nome": "piastra", "valore": "300x300", "fonte": "esempio"},
+                   {"nome": "piastra", "valore": "250x250", "fonte": "utente"}]}
+    assert controlla(ok) == []
+
+
+def test_t002_registro_della_pratica_ha_solo_dati_con_fonte():
+    from pathlib import Path
+    from rilievo.fonti import controlla_file
+    f = Path(__file__).resolve().parents[1] / "pratiche" / "T002" / "modello" / "fonti.yaml"
+    p = controlla_file(f)
+    assert all(x.startswith("manca ") for x in p), p      # restano solo le domande aperte

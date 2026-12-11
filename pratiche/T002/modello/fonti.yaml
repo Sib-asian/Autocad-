@@ -1,0 +1,18 @@
+# Registro delle fonti della tavola T002 (tettoia in acciaio). Controllo: rilievo fonti <questo file>
+dati:
+  - {nome: pilastri, valore: "6 RHS 150x150x4", fonte: esecutivi}
+  - {nome: interassi x, valore: "5,30 + 2,66", fonte: esecutivi}
+  - {nome: interasse y, valore: "2,75", fonte: esecutivi}
+  - {nome: altezza lato P4-P6, valore: 2.80, fonte: esecutivi}
+  - {nome: altezza lato P4-P6, valore: 2.80, fonte: utente}
+  - {nome: altezza lato P1-P3, valore: 3.20, fonte: utente}
+  - {nome: piastra di base, valore: "250x250", fonte: esempio}
+  - {nome: spessore piastra, valore: "15 mm", fonte: esempio}
+  - {nome: piastra di base, valore: "250x250", fonte: schizzo}
+  - {nome: tirafondi, valore: "M16 cl. 8.8", fonte: esempio}
+  - {nome: saldature, valore: "a = 4 mm", fonte: esempio}
+  - {nome: acciaio, valore: S235, fonte: esempio}
+  - {nome: copertura, valore: "termocopertura s=50 mm", fonte: esempio}
+mancanti:
+  - Nord
+  - "cartiglio: Provincia, Comune, Ditta, indirizzo, foglio, particella"

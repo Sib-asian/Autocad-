@@ -324,6 +324,15 @@ def cmd_controlla_doc(a) -> int:
     return 1 if tot else 0
 
 
+def cmd_fonti(a) -> int:
+    from .fonti import controlla_file
+    p = controlla_file(a.registro)
+    print("OK: ogni dato ha la sua fonte" if not p else "DA CHIARIRE PRIMA DI CONSEGNARE:")
+    for x in p:
+        print("  -", x)
+    return 1 if p else 0
+
+
 def cmd_termus(a) -> int:
     from .termus import controlla_lambda, schede_vano, strati, totali
     v = schede_vano(a.pdf)
@@ -392,6 +401,9 @@ def main(argv=None) -> int:
     s.add_argument("--campi", type=int, default=0, help="campi vuoti ammessi (firma, data del cancelliere...)")
     s.add_argument("--esempio", help="documento d'esempio da cui e' nato (per i doppi spazi nuovi)")
     s.set_defaults(f=cmd_controlla_doc)
+    s = sp.add_parser("fonti", help="controlla che ogni dato della tavola venga da un file o dall'utente")
+    s.add_argument("registro", help="registro dei dati (YAML), es. pratiche/T002/modello/fonti.yaml")
+    s.set_defaults(f=cmd_fonti)
     s = sp.add_parser("termus", help="quantita' dalle schede vano TerMus (L.10) e controllo dei lambda")
     s.add_argument("pdf")
     s.set_defaults(f=cmd_termus)

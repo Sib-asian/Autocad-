@@ -140,3 +140,6 @@ Schemi d'errore e motivi: `docs/lezioni/RETROSPETTIVA-2026-12.md`.
   (materiali, piastre, bulloni, saldature): usarle come dati di progetto in nero; i profili si prendono
   dagli esecutivi. Originali del cliente intatti (controllo per handle), tavola in un riquadro accanto,
   controllo visivo ingrandito di ogni vista. Lezione `docs/lezioni/T002-tavola-tettoia-da-esempio.md`.
+  **Registro delle fonti obbligatorio** (`modello/fonti.yaml`) e `rilievo fonti` a zero prima di consegnare:
+  nessun dato "scelto da me", nessuna misura del cliente cambiata, nessun elemento aggiunto; cio' che
+  manca (altezze, Nord, cartiglio) si chiede NELLA PRIMA consegna.
