@@ -55,3 +55,7 @@ Errori trovati nella prima consegna, da controllare SEMPRE in una tettoia/copert
    luci tra le piastre da 25 cm (interassi meno 25 cm), quindi coerenti.
 6. **Non aggiungere elementi che non ci sono** (qui gronda e pluviale): l'utente li ha tolti. Si disegna
    solo cio' che c'e' negli esecutivi, nell'esempio o nello schizzo; le aggiunte si propongono a parole.
+7. **Altezze della tettoia**: l'utente ha dato 3,20 da un lato e 2,80 dall'altro (pendenza 14,5%), non le
+   +2,90 che avevo scelto io. Prima di inventare una pendenza "minima", chiedere le altezze reali: chi ha
+   fatto il sopralluogo/progetto le conosce. Nel generatore le scritte di quote e pendenza sono calcolate
+   dai dati, cosi' cambiando un numero si aggiorna tutta la tavola.
