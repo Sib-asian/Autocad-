@@ -75,3 +75,10 @@ contiene:
    verificare in opera).
 6. Cio' che non c'e' (ancoraggio dei tirafondi, protezione dell'acciaio) resta con i puntini e si chiede.
 Prospetto e sezione restano, piu' piccoli; la planimetria diventa un inquadramento 1:200.
+
+## PDF della tavola
+`rilievo.esporta.pdf_tavola(dxf, pdf, riquadro, mm_per_unita=10, margine_mm=5)`: PDF vettoriale in SCALA
+VERA (foglio in metri a 1:100 -> 1 unita' = 10 mm), solo cio' che sta nel riquadro del foglio (il resto del
+DWG del cliente no), nero su bianco, spessori per layer (`SPESSORI_TAVOLA`), Liberation Sans al posto di
+arial/shx. T002: foglio 104,1 x 58 cm -> PDF 105,3 x 59,2 cm, stampabile al 100% su rotolo da 61 cm.
+Controllo: misurare nel PDF una linea nota (test `test_pdf_tavola_in_scala_vera_solo_il_riquadro`).

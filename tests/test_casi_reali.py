@@ -315,3 +315,24 @@ def test_t002_registro_della_pratica_ha_solo_dati_con_fonte():
     f = Path(__file__).resolve().parents[1] / "pratiche" / "T002" / "modello" / "fonti.yaml"
     p = controlla_file(f)
     assert all(x.startswith("manca ") for x in p), p      # restano solo le domande aperte
+
+
+def test_pdf_tavola_in_scala_vera_solo_il_riquadro(tmp_path):
+    """T002: il PDF della tavola e' in scala vera (1 unita' = 10 mm) e contiene solo il foglio."""
+    import ezdxf
+    import pymupdf
+    from rilievo.esporta import pdf_tavola
+    doc = ezdxf.new()
+    msp = doc.modelspace()
+    msp.add_lwpolyline([(0, 0), (20, 0), (20, 10), (0, 10)], close=True, dxfattribs={"layer": "RIQUADRO"})
+    msp.add_line((2, 2), (12, 2))                         # 10 unita' = 100 mm
+    msp.add_line((-50, -50), (-40, -40))                 # materiale del cliente fuori dal foglio
+    f = tmp_path / "t.dxf"; doc.saveas(f)
+    w, h = pdf_tavola(f, tmp_path / "t.pdf", (0, 0, 20, 10), margine_mm=5)
+    assert (round(w), round(h)) == (210, 110)
+    pag = pymupdf.open(tmp_path / "t.pdf")[0]
+    assert round(pag.rect.width / 72 * 25.4) == 210
+    xs = [p.x for g in pag.get_drawings() for it in g["items"] for p in it[1:] if hasattr(p, "x")]
+    assert (max(xs) - min(xs)) / 72 * 25.4 < 202           # niente fuori dal riquadro
+    linee = [it for g in pag.get_drawings() for it in g["items"] if it[0] == "l"]
+    assert any(abs(abs(it[2].x - it[1].x) / 72 * 25.4 - 100) < 0.5 for it in linee)

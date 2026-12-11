@@ -215,3 +215,56 @@ def _inquadra(fig, ax, foglio):
     ax.set_xlim(x0, x1)
     ax.set_ylim(y0, y1)
     ax.set_aspect("equal", adjustable="box")
+
+
+# spessori di stampa per layer (1/100 mm) delle tavole composte (T001, T002)
+SPESSORI_TAVOLA = {"RIQUADRO": 70, "IMP_PILASTRI": 35, "IMP_TRAVI": 35, "MURI": 35, "IMP_SOLAI": 25,
+                   "Linee sezione": 25, "PORTE": 18, "IMP_TXT_PILASTRI": 18, "QUOTE": 13, "Linee_leggere": 13,
+                   "TRATTEGGI": 9, "0": 25}
+
+
+def pdf_tavola(dxf: str | Path, pdf: str | Path, riquadro: tuple[float, float, float, float],
+               mm_per_unita: float = 10.0, margine_mm: float = 10.0, spessori: dict | None = None,
+               font: str = "LiberationSans-Regular.ttf") -> tuple[float, float]:
+    """PDF vettoriale IN SCALA VERA della tavola contenuta nel riquadro (x0, y0, x1, y1) dello spazio modello.
+
+    mm_per_unita: millimetri di carta per unita' di disegno (fogli in metri a 1:100 -> 10).
+    Solo cio' che sta nel riquadro va nel PDF (il resto del DWG del cliente no); tutto nero su bianco,
+    spessori per layer, font disponibili al posto di arial/shx. Restituisce (larghezza, altezza) in mm.
+    """
+    import ezdxf
+    from ezdxf import bbox as _bbox
+    from ezdxf.addons.drawing import Frontend, RenderContext, layout, pymupdf
+    from ezdxf.addons.drawing.config import (BackgroundPolicy, ColorPolicy, Configuration,
+                                             LineweightPolicy)
+    from ezdxf.math import BoundingBox2d
+
+    doc = ezdxf.readfile(str(dxf))
+    for nome, lw in (spessori or SPESSORI_TAVOLA).items():
+        if doc.layers.has_entry(nome):
+            doc.layers.get(nome).dxf.lineweight = lw
+    for st in doc.styles:
+        f = (st.dxf.get("font") or "").lower()
+        if f.endswith(".shx") or "arial" in f or not f:
+            st.dxf.font = font
+    x0, y0, x1, y1 = riquadro
+    cache = _bbox.Cache()
+
+    def dentro(e) -> bool:
+        try:
+            b = _bbox.extents([e], cache=cache)
+        except Exception:
+            return False
+        return b.has_data and b.extmin.x >= x0 - 1e-6 and b.extmax.x <= x1 + 1e-6 \
+            and b.extmin.y >= y0 - 1e-6 and b.extmax.y <= y1 + 1e-6
+
+    cfg = Configuration(color_policy=ColorPolicy.BLACK, background_policy=BackgroundPolicy.WHITE,
+                        lineweight_policy=LineweightPolicy.ABSOLUTE)
+    be = pymupdf.PyMuPdfBackend()
+    Frontend(RenderContext(doc), be, config=cfg).draw_layout(doc.modelspace(), filter_func=dentro)
+    w = (x1 - x0) * mm_per_unita + 2 * margine_mm
+    h = (y1 - y0) * mm_per_unita + 2 * margine_mm
+    pagina = layout.Page(w, h, layout.Units.mm, margins=layout.Margins.all(margine_mm))
+    imp = layout.Settings(fit_page=False, scale=mm_per_unita)
+    Path(pdf).write_bytes(be.get_pdf_bytes(pagina, settings=imp, render_box=BoundingBox2d([(x0, y0), (x1, y1)])))
+    return w, h
