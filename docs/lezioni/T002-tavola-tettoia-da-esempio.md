@@ -44,10 +44,14 @@ Errori trovati nella prima consegna, da controllare SEMPRE in una tettoia/copert
    sbalzo; gronda e pluviale. In sezione e prospetto: pannello inclinato, quote 2,80/2,90/2,95.
 2. **Piastra di base incompatibile con il profilo**: la 250x250 con fori a 3 cm va bene col 120 dell'esempio
    (35 mm tra foro e faccia), non col 150 degli esecutivi (rondella contro la saldatura). Regola: tenere la
-   distanza foro-faccia dell'esempio -> piastra 300x300, fori a 4 cm (e >= 1,2 d0 dal bordo).
+   distanza foro-faccia dell'esempio -> proposta piastra 300x300. **L'utente ha deciso: piastra 25x25 con fori
+   a 3 cm, come nell'esempio e nello schizzo.** Le misure date dal cliente nello schizzo non si cambiano: al
+   massimo si segnala il dubbio una volta, senza modificarle.
 3. **Nord non noto**: nessun simbolo nel DWG -> niente "prospetto sud" / "SUD-NORD"; i lati si chiamano con
    i pilastri (lato P4-P6). Chiedere il Nord all'utente.
 4. Quote altimetriche a 10-15 cm di distanza a 1:50 si sovrappongono: una sola quota con simbolo, l'altra
    come quota lineare.
 5. Confrontare sempre le misure dello schizzo del cliente con gli esecutivi: qui 5,05/2,41/2,50 sono le
    luci tra le piastre da 25 cm (interassi meno 25 cm), quindi coerenti.
+6. **Non aggiungere elementi che non ci sono** (qui gronda e pluviale): l'utente li ha tolti. Si disegna
+   solo cio' che c'e' negli esecutivi, nell'esempio o nello schizzo; le aggiunte si propongono a parole.
