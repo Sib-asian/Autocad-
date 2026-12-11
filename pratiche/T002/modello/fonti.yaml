@@ -13,6 +13,12 @@ dati:
   - {nome: saldature, valore: "a = 4 mm", fonte: esempio}
   - {nome: acciaio, valore: S235, fonte: esempio}
   - {nome: copertura, valore: "termocopertura s=50 mm", fonte: esempio}
+  - {nome: lunghezze pilastri e travi, valore: "calcolate da altezze, interassi e profili", fonte: calcolo}
+  - {nome: peso RHS 150x150x4, valore: "18,0 kg/m", fonte: "tabelle EN 10219"}
 mancanti:
   - Nord
   - "cartiglio: Provincia, Comune, Ditta, indirizzo, foglio, particella"
+# esecutivo di montaggio (richiesta dell'ingegnere): dati ricavati per calcolo dai dati sopra
+  - Ancoraggio dei tirafondi al supporto (plinti nuovi, ancoranti chimici su c.a. esistente, lunghezza)
+  - Protezione dell'acciaio (zincatura, verniciatura)
+  - "P1 e P6: nello schizzo le piastre sono sul muro di confine; P4 dentro il ripostiglio: confermare"

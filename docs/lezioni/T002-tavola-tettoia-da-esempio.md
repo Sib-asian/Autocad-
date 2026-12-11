@@ -59,3 +59,19 @@ Errori trovati nella prima consegna, da controllare SEMPRE in una tettoia/copert
    +2,90 che avevo scelto io. Prima di inventare una pendenza "minima", chiedere le altezze reali: chi ha
    fatto il sopralluogo/progetto le conosce. Nel generatore le scritte di quote e pendenza sono calcolate
    dai dati, cosi' cambiando un numero si aggiorna tutta la tavola.
+
+## Architettonico o esecutivo? (richiesta dell'ingegnere)
+La tavola va al cliente che deve MONTARE la struttura: non e' un architettonico ma un **esecutivo di
+montaggio**. Chiedere sempre a chi va la tavola e cosa ci deve fare. Un esecutivo di carpenteria metallica
+contiene:
+1. **Pianta di tracciamento**: fili dei pilastri con bolle (A-B-C, 1-2), piastre, quote agli assi, luci nette
+   tra le piastre e quote di riferimento da elementi esistenti (muro di confine, ripostiglio); quota di posa.
+2. **Carpenteria** con le **marche** dei pezzi (P1-P6, T1-T4) e la quota d'estradosso di ogni trave.
+3. **Nodi** numerati (N1 piastra di base, N2 trave/pilastro/pannello) con saldature e fissaggi.
+4. **Distinta materiali**: marca, descrizione, profilo, numero, lunghezza di taglio, kg/m, peso; totale.
+   Le lunghezze si calcolano dai dati (altezze - trave - piastra; trasversali inclinate tra le facce interne);
+   peso RHS da tabelle EN 10219.
+5. **Sequenza di montaggio** numerata e note (quote agli assi, ±0,00 = piano di posa, lunghezze da
+   verificare in opera).
+6. Cio' che non c'e' (ancoraggio dei tirafondi, protezione dell'acciaio) resta con i puntini e si chiede.
+Prospetto e sezione restano, piu' piccoli; la planimetria diventa un inquadramento 1:200.

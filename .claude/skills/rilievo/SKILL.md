@@ -143,3 +143,6 @@ Schemi d'errore e motivi: `docs/lezioni/RETROSPETTIVA-2026-12.md`.
   **Registro delle fonti obbligatorio** (`modello/fonti.yaml`) e `rilievo fonti` a zero prima di consegnare:
   nessun dato "scelto da me", nessuna misura del cliente cambiata, nessun elemento aggiunto; cio' che
   manca (altezze, Nord, cartiglio) si chiede NELLA PRIMA consegna.
+  **Chiedere subito se la tavola e' un architettonico (per il Comune) o un esecutivo (per chi monta)**:
+  l'esecutivo di una struttura metallica ha tracciamento, carpenteria con marche, nodi, distinta materiali
+  e sequenza di montaggio (lezione T002).
