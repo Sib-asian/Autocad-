@@ -82,3 +82,9 @@ VERA (foglio in metri a 1:100 -> 1 unita' = 10 mm), solo cio' che sta nel riquad
 DWG del cliente no), nero su bianco, spessori per layer (`SPESSORI_TAVOLA`), Liberation Sans al posto di
 arial/shx. T002: foglio 104,1 x 58 cm -> PDF 105,3 x 59,2 cm, stampabile al 100% su rotolo da 61 cm.
 Controllo: misurare nel PDF una linea nota (test `test_pdf_tavola_in_scala_vera_solo_il_riquadro`).
+
+## Pianta copertura: si disegna il manto
+L'utente: "dovevi disegnare la termocopertura nella pianta copertura". In pianta copertura va il MANTO
+(come nell'esempio: greche a coppie di linee nel senso della pendenza, campitura interrotta da una linea
+ondulata), non solo il contorno, le travi nascoste e le frecce. Prima di consegnare, confrontare vista per
+vista con la tavola d'esempio: ogni cosa disegnata nell'esempio deve esserci anche nella nostra.
