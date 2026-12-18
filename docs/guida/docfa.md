@@ -32,6 +32,13 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
   (stampato e col. 175-185), altrimenti W1022. Superficie catastale A/4: vani + 10% delle pertinenze scoperte.
 - Prima di consegnare: `rilievo docfa-controlla file.pdf` (vedi lezione D001) e le pagine guardate una per una.
 
+### Cortile o area scoperta esclusiva
+- Poligono di tipo **F** nella scheda dell'unita' che ne ha l'uso esclusivo; se il cortile e' diviso, un F per
+  ciascuna, con la linea di divisione disegnata anche nell'elaborato planimetrico.
+- La stessa superficie (m2 interi) va in: dati metrici (F), quadro U pertinenze scoperte (entrambi i campi,
+  altrimenti avviso **W1022**) e, tramite DPR 138/98, nella superficie catastale del quadro C.
+- Controllo: `rilievo docfa-controlla file.pdf` (righe "area scoperta", "superficie catastale", "poligono F").
+
 ## Pratiche fatte
 | Data | Caso | Note |
 |---|---|---|

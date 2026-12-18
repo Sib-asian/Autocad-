@@ -40,3 +40,36 @@ def test_scostamento_trovato_come_nel_caso_reale():
 
 def test_stringa_pdf_come_docfa():
     assert stringa_pdf("A(1)\\\r\xff") == "(A\\(1\\)\\\\\\r\\377)"
+
+
+def _ann_unita(f_nmv, pert1, pert2, sup_cat, f_poly_pts):
+    """Annotazioni minime di un'unita' (sub 2) con cortile: dati metrici, quadro U, quadro C, scheda."""
+    from rilievo.docfa_pdf import coerenza_superfici  # noqa: F401
+    nmv = "0001000C002000002R1A0007201500000" + ("F%05d00000000" % f_nmv if f_nmv else "") + " 0000000000000"
+    u = list("0001000U00200000H   00060004800000002".ljust(200))
+    u[157:159] = "%02d" % pert1; u[183:185] = "%02d" % pert2
+    c = "0001000C002000003       C   0006000480000000200000000000" + " " * 80 + "A0401    3,5%05d0000006688    00     " % sup_cat
+    a = [(1000, 1000), (1600, 1000), (1600, 1600), (1000, 1600), (1000, 1000)]   # 12 x 12 m = 144 m2
+    scheda = _file_poligono(a, "A", "000000000014400")
+    if f_poly_pts:
+        scheda += "\r" + _file_poligono(f_poly_pts, "F", "000000000000600")
+    return {"NMV001.DAT": (0, "\n" + nmv.replace("A00072", "A00144")), "NCV001.DAT": (0, "\n" + "".join(u) + "\r\n" + c),
+            "N9000001.001": (1, scheda)}
+
+
+def test_cortile_coerente_tra_poligono_dati_metrici_quadro_U_e_superficie():
+    from rilievo.docfa_pdf import coerenza_superfici, superficie_catastale
+    f = [(1600, 1000), (1700, 1000), (1700, 1150), (1600, 1150), (1600, 1000)]   # 2 x 3 m = 6 m2
+    assert superficie_catastale(144, 6) == 145 and superficie_catastale(57, 23) == 59
+    esito = coerenza_superfici(_ann_unita(6, 6, 6, 145, f))
+    assert esito and not [e for e in esito if e.startswith("ERRORE")], esito
+
+
+def test_errori_del_caso_reale_d001_trovati():
+    """Rev. 1: cortile solo nel primo campo del quadro U (W1022), F non riportato, superficie non ricalcolata."""
+    from rilievo.docfa_pdf import coerenza_superfici
+    f = [(1600, 1000), (1900, 1000), (1900, 1250), (1600, 1250), (1600, 1000)]   # 6 x 5 m = 30 m2
+    err = [e for e in coerenza_superfici(_ann_unita(30, 30, 0, 144, f)) if e.startswith("ERRORE")]
+    assert any("quadro U" in e for e in err) and any("superficie catastale" in e for e in err)
+    err = [e for e in coerenza_superfici(_ann_unita(0, 0, 0, 144, f)) if e.startswith("ERRORE")]
+    assert any("poligono F" in e for e in err)       # cortile disegnato ma assente nei dati metrici

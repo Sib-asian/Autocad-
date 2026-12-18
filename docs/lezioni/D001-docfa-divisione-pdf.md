@@ -33,3 +33,20 @@ campi del tracciato quando il tracciato ufficiale non si riesce a scaricare.
 - Non fidarsi di "controllo formale senza errori": il controllo non guarda dove stanno i poligoni.
 - Quando l'utente manda un pacchetto "esempio" di un altro strumento, chiedere/capire se va corretto quello o
   consegnato il proprio: qui voleva il nostro, con la stessa struttura del suo zip.
+
+## Revisione 2: il cortile e' diviso tra le due unita'
+Ho dato per scontato "cortile tutto del sub 3" dal testo della richiesta. La divisione vera era nel DWG del
+cliente (linee gialla e verde): un pezzo di cortile (6 m2) va al sub 2, il resto (23 m2) al sub 3.
+- **La geometria si prende dal DWG con la divisione, non dal testo.** Se il cliente manda un DWG con i
+  perimetri colorati, i poligoni si ricavano da li' (vertici comuni agganciati a quelli del poligono A).
+- Il cortile diviso cambia **quattro posti che devono dire la stessa cosa**: poligono F della scheda, dati
+  metrici (F), quadro U (pertinenze scoperte, **tutti e due i campi**), superficie catastale del quadro C
+  (DPR 138/98: scoperto al 10% fino alla superficie dei vani, 2% oltre). Ora `rilievo docfa-controlla` li
+  confronta e segna errore se non tornano (`coerenza_superfici`).
+- Etichette di confine richieste dal cliente: sulla scheda di un sub si scrive il confinante ("sub 3",
+  "P.LLA 45"), non il proprio numero. "PIANO TERRA" staccato dal disegno (circa 2 cm sulla carta).
+- **Mandare le anteprime delle schede con i poligoni sovrapposti prima di chiudere il PDF**: il cliente le
+  approva e non si va a tentativi. L'ha chiesto esplicitamente.
+- Scritte nuove sulle immagini: carattere a tratto singolo assottigliato fino alla stessa densita' di
+  inchiostro delle scritte originali; il '6' di OpenCV e' deformato, va disegnato a mano.
+- Le descrizioni dell'elenco subalterni devono stare su una riga della pagina stampata ("ABITAZIONE CON CORTILE").

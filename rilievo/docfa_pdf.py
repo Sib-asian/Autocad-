@@ -163,4 +163,67 @@ def controlla(path: str, scala: int = 200, tolleranza_m: float = 0.10) -> list[s
                     if x[157:159].strip("0") and x[183:185] != x[157:159]:
                         esito.append(f"ERRORE {titolo} quadro U {sub.strip()}: pertinenze scoperte {x[157:159]} "
                                      f"non ripetute nel campo 175-185 ({x[174:185]}) -> avviso W1022")
+    esito += coerenza_superfici(ann)
+    return esito
+
+
+def superficie_catastale(a: float, f: float) -> int:
+    """DPR 138/98 (gruppo R): vani al 100%, area scoperta esclusiva al 10% fino alla superficie dei vani, 2% oltre."""
+    return round(a + 0.10 * min(f, a) + 0.02 * max(0.0, f - a))
+
+
+def dati_unita(ann: dict) -> dict:
+    """{sub: {A, F (dati metrici), pert_U (due campi del quadro U), sup_cat (quadro C)}} dal PDF DOCFA."""
+    u: dict = {}
+    for titolo, (_pg, cont) in ann.items():
+        for x in (r.lstrip("\n") for r in cont.split("\r")):
+            if len(x) < 20:
+                continue
+            sub = x[8:11]
+            if titolo.startswith("NMV") and x[17:19] == "R1":
+                d = u.setdefault(sub, {})
+                for tipo, mq in re.findall(r"([A-Z])(\d{5})\d{8}", x[19:]):
+                    d[tipo] = d.get(tipo, 0) + int(mq)
+            elif titolo.startswith("NCV") and x[7:8] == "C" and x[24:25] == "C":
+                m = re.search(r"\s(\d+,\d)(\d{5})(\d{10})\s", x)
+                if m:
+                    u.setdefault(sub, {})["sup_cat"] = int(m.group(2))
+            elif titolo.startswith("NCV") and x[7:8] == "U" and x[16:17] == "H":
+                u.setdefault(sub, {})["pert_U"] = (int(x[157:159] or 0), int(x[183:185] or 0))
+    return u
+
+
+def coerenza_superfici(ann: dict) -> list[str]:
+    """Lezione D001 (rev. 2): cortile diviso tra due unita'. Poligono F, dati metrici, quadro U e superficie
+    catastale devono dire la stessa cosa, altrimenti W1022 o classamento sbagliato."""
+    esito = []
+    unita = dati_unita(ann)
+    schede = []
+    for titolo, (_pg, cont) in sorted(ann.items()):
+        if re.match(r"N[09]\d{6}\.\d{3}$", titolo):
+            ps = poligoni(cont)
+            schede.append((titolo, sum(p.area_m2() for p in ps if p.tipo == "A"),
+                           sum(p.area_m2() for p in ps if p.tipo == "F")))
+    for sub, d in sorted(unita.items()):
+        if "A" not in d:
+            continue
+        a, f = d["A"], d.get("F", 0)
+        nome = f"sub {int(sub)}"
+        pert = d.get("pert_U")
+        if pert is not None:
+            ok = pert[0] == pert[1] == f
+            esito.append(f"{'' if ok else 'ERRORE '}{nome}: area scoperta dati metrici {f} m2, quadro U {pert[0]} e {pert[1]}"
+                         + ("" if ok else " -> devono essere uguali (W1022)"))
+        sc = d.get("sup_cat")
+        if sc is not None:
+            att = superficie_catastale(a, f)
+            esito.append(f"{'' if abs(sc - att) <= 1 else 'ERRORE '}{nome}: superficie catastale {sc} m2 "
+                         f"(da dati metrici {a} + {f} scoperto = {att})")
+        sch = [s for s in schede if round(s[1]) == a]
+        if len(sch) == 1:
+            t, _, fp = sch[0]
+            ok = round(fp) == f
+            esito.append(f"{'' if ok else 'ERRORE '}{nome}: poligono F in {t} {fp:.2f} m2, dati metrici {f} m2")
+        else:
+            esito.append(f"ERRORE {nome}: nessuna scheda con poligono A di {a} m2 (o piu' d'una)")
     return esito
