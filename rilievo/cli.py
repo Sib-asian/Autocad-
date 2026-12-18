@@ -324,6 +324,16 @@ def cmd_controlla_doc(a) -> int:
     return 1 if tot else 0
 
 
+def cmd_docfa_controlla(a) -> int:
+    from .docfa_pdf import controlla
+    esito = controlla(a.pdf)
+    for r in esito:
+        print(r)
+    errori = sum(r.startswith("ERRORE") for r in esito)
+    print(f"{errori} errori")
+    return 1 if errori else 0
+
+
 def cmd_fonti(a) -> int:
     from .fonti import controlla_file
     p = controlla_file(a.registro)
@@ -401,6 +411,9 @@ def main(argv=None) -> int:
     s.add_argument("--campi", type=int, default=0, help="campi vuoti ammessi (firma, data del cancelliere...)")
     s.add_argument("--esempio", help="documento d'esempio da cui e' nato (per i doppi spazi nuovi)")
     s.set_defaults(f=cmd_controlla_doc)
+    s = sp.add_parser("docfa-controlla", help="PDF DOCFA: poligoni chiusi, aree, posizione sul disegno, campo pertinenze (W1022)")
+    s.add_argument("pdf")
+    s.set_defaults(f=cmd_docfa_controlla)
     s = sp.add_parser("fonti", help="controlla che ogni dato della tavola venga da un file o dall'utente")
     s.add_argument("registro", help="registro dei dati (YAML), es. pratiche/T002/modello/fonti.yaml")
     s.set_defaults(f=cmd_fonti)

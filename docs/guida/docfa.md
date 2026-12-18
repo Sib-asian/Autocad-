@@ -24,10 +24,19 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
   ampliamento in pianta): prima Pregeo, poi DOCFA. Vuoto se la sagoma non cambia.
 - Elaborati grafici: Planimetrie = numero delle planimetrie delle unita' costituite.
 
+## Il PDF DOCFA (file di scambio)
+- I dati sono annotazioni di testo nel PDF: NCVxxx.DAT (quadri), NMVxxx.DAT (dati metrici), EPVxxx.DAT
+  (elenco subalterni), N9xxxxxx.001 (poligoni, uno per scheda). Planimetrie: immagini G4 1654x2340 (A4, 200 dpi).
+- Poligoni in decimi di mm sul foglio (A4 = 2100 x 2970, origine in basso a sinistra); a 1:200 1 unita' = 0,02 m.
+- Cortile esclusivo: poligono F, dati metrici "F 29", e nel quadro U la superficie va in due campi
+  (stampato e col. 175-185), altrimenti W1022. Superficie catastale A/4: vani + 10% delle pertinenze scoperte.
+- Prima di consegnare: `rilievo docfa-controlla file.pdf` (vedi lezione D001) e le pagine guardate una per una.
+
 ## Pratiche fatte
 | Data | Caso | Note |
 |---|---|---|
 | 03/12/2026 | Ampliamento (1 sub soppresso, 1 costituito) | Causale 5 - Altre: AMPLIAMENTO; compilata dall'utente |
+| 18/12/2026 | Divisione (1 soppresso, 2 costituiti, cortile esclusivo) | PDF corretto: poligoni, W1022, 1N parte I, Nord (D001) |
 
 ## Da sviluppare insieme
 - Quadri successivi (dati delle unita', classamento proposto, poligoni e superfici catastali).

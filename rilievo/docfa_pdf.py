@@ -1,0 +1,166 @@
+"""Lettura e controllo del PDF DOCFA (file di scambio importabile in DOCFA 4.00.x).
+
+Il PDF prodotto da DOCFA porta i dati come annotazioni di testo (/Contents = record a larghezza fissa):
+  NCVxxx.DAT  quadri A, C, L, M, N (1N parte I), P, U (1N parte II, sottotipi H e I)
+  NMVxxx.DAT  dati metrici per subalterno (R1, tipologie A/F con superficie)
+  EPVxxx.DAT  elenco subalterni dell'elaborato planimetrico
+  N9xxxxxx.001 / N0xxxxxx.001  poligoni della planimetria (una annotazione per scheda)
+Le planimetrie sono immagini a 1 bit CCITT G4 1654x2340 px (A4 a 200 dpi).
+Coordinate dei poligoni: decimi di millimetro sul foglio (A4 = 2100 x 2970), origine in basso a sinistra;
+a 1:200 un'unita' vale 0,02 m.
+
+Lezione D001: i poligoni erano spostati di 2 m rispetto al disegno e nessun controllo formale lo segnala.
+`controlla` misura lo scostamento tra poligoni e disegno e lo dichiara errore sopra 0,10 m.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+import numpy as np
+
+FOGLIO_W, FOGLIO_H = 2100, 2970  # decimi di mm, A4 verticale
+
+
+@dataclass
+class Poligono:
+    ident: str
+    tipo: str = "?"          # A ambienti, F aree scoperte, ...
+    punti: list = field(default_factory=list)
+    n_dichiarati: int = 0
+    record_area: str = ""
+
+    def chiuso(self) -> bool:
+        return len(self.punti) > 2 and self.punti[0] == self.punti[-1]
+
+    def area_m2(self, scala: int = 200) -> float:
+        p = self.punti
+        s = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(p, p[1:]))
+        u = scala / 10000.0  # 0,1 mm sul foglio -> metri
+        return abs(s) / 2 * u * u
+
+    def area_dichiarata_m2(self) -> float | None:
+        m = re.match(r"14\d{6}AR[A-Z] (\d{15})", self.record_area)
+        return int(m.group(1)) / 100 if m else None
+
+
+def poligoni(contenuto: str) -> list[Poligono]:
+    """Poligoni di un file N9xxxxxx.001 (righe separate da CR, 79 colonne, flag di continuazione in col. 79)."""
+    righe = contenuto.replace("\n", "").split("\r")
+    out, i, cur = [], 0, None
+    while i < len(righe):
+        r = righe[i]
+        if r.startswith("21") and r[8:9] == "2":
+            n = int(r[9:13]); corpo = r[13:78]; j = i
+            while j + 1 < len(righe) and righe[j][78:79] == "1":
+                j += 1; corpo += " " + righe[j][2:78]
+            pts = [(int(g[:6]), int(g[6:])) for g in re.findall(r"(\d{12})", corpo)][:n]
+            cur = Poligono(r[2:8], punti=pts, n_dichiarati=n); out.append(cur); i = j
+        elif r.startswith("14") and r[8:10] == "AR" and cur is not None:
+            cur.tipo = r[10]; cur.record_area = r
+        i += 1
+    return out
+
+
+def stringa_pdf(s: str) -> str:
+    """Stringa letterale PDF come la scrive DOCFA: CR come \\r, byte non ASCII in ottale (es. \\377)."""
+    out = []
+    for c in s:
+        k = ord(c)
+        if k > 255:
+            raise ValueError(f"carattere non ammesso nel tracciato DOCFA: {c!r}")
+        if c in "\\()":
+            out.append("\\" + c)
+        elif c == "\r":
+            out.append("\\r")
+        elif c == "\n":
+            out.append("\\n")
+        elif k < 32 or k > 126:
+            out.append("\\%03o" % k)
+        else:
+            out.append(c)
+    return "(" + "".join(out) + ")"
+
+
+def scostamento(img: np.ndarray, polys: list[Poligono], raggio: int = 160, passo: int = 2) -> tuple[tuple[int, int], float, float]:
+    """Spostamento (unita' DOCFA) che porta i bordi dei poligoni sulle linee del disegno.
+
+    Ritorna (dx, dy), distanza media a spostamento nullo e distanza media al migliore (in pixel).
+    """
+    import cv2
+
+    h, w = img.shape
+    k = w / FOGLIO_W
+    dist = cv2.distanceTransform((img >= 128).astype(np.uint8), cv2.DIST_L2, 3)
+    campioni = []
+    for p in polys:
+        for (x1, y1), (x2, y2) in zip(p.punti, p.punti[1:]):
+            n = max(2, int(np.hypot(x2 - x1, y2 - y1) / 4))
+            for t in np.linspace(0, 1, n):
+                campioni.append((x1 + (x2 - x1) * t, y1 + (y2 - y1) * t))
+    c = np.array(campioni, float)
+
+    def media(dx, dy):
+        px = np.clip(((c[:, 0] + dx) * k).round().astype(int), 0, w - 1)
+        py = np.clip(((FOGLIO_H - (c[:, 1] + dy)) * k).round().astype(int), 0, h - 1)
+        return float(dist[py, px].mean())
+
+    zero = media(0, 0)
+    best = min(((media(dx, dy), dx, dy) for dy in range(-raggio, raggio + 1, passo * 4)
+                for dx in range(-raggio, raggio + 1, passo * 4)))
+    _, bx, by = best
+    best = min(((media(dx, dy), dx, dy) for dy in range(by - 8, by + 9) for dx in range(bx - 8, bx + 9)))
+    return (best[1], best[2]), zero, best[0]
+
+
+def leggi(path: str) -> dict:
+    """{titolo annotazione: (pagina 0-based, contenuto)} e immagini delle pagine con poligoni."""
+    import pymupdf
+
+    d = pymupdf.open(path)
+    ann = {}
+    for i, p in enumerate(d):
+        for a in p.annots():
+            ann[a.info["title"]] = (i, a.info["content"])
+    return {"doc": d, "annotazioni": ann}
+
+
+def immagine_pagina(doc, pagina: int) -> np.ndarray:
+    import pymupdf
+
+    xr = doc[pagina].get_images()[0][0]
+    pix = pymupdf.Pixmap(doc, xr)
+    return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width).copy()
+
+
+def controlla(path: str, scala: int = 200, tolleranza_m: float = 0.10) -> list[str]:
+    """Controlli che il controllo formale DOCFA non fa: righe di esito, 'ERRORE' davanti ai problemi."""
+    r = leggi(path)
+    doc, ann = r["doc"], r["annotazioni"]
+    esito = []
+    u = scala / 10000.0
+    for titolo, (pg, cont) in sorted(ann.items()):
+        if not re.match(r"N[09]\d{6}\.\d{3}$", titolo):
+            continue
+        ps = poligoni(cont)
+        img = immagine_pagina(doc, pg)
+        for p in ps:
+            a, ad = p.area_m2(scala), p.area_dichiarata_m2()
+            ok = p.chiuso() and len(p.punti) == p.n_dichiarati and ad is not None and abs(a - ad) < 0.02
+            esito.append(f"{'' if ok else 'ERRORE '}pag. {pg + 1} {titolo} poligono {p.tipo}: {len(p.punti)} vertici, "
+                         f"chiuso {'si' if p.chiuso() else 'NO'}, area {a:.2f} m2 (dichiarata {ad})")
+        (dx, dy), d0, d1 = scostamento(img, ps)
+        sp = np.hypot(dx, dy) * u
+        msg = f"pag. {pg + 1} {titolo}: scostamento poligoni-disegno {dx * u:+.2f} m, {dy * u:+.2f} m"
+        esito.append(("ERRORE " if sp > tolleranza_m else "") + msg +
+                     (f" -> spostare i vertici di ({dx}, {dy}) unita'" if sp > tolleranza_m else ""))
+    for titolo, (pg, cont) in ann.items():
+        if titolo.startswith("NCV") and titolo.endswith(".DAT"):
+            righe = [x.lstrip("\n") for x in cont.split("\r")]
+            for x in righe:
+                if x[7:8] == "U" and x[16:17] == "H":
+                    sub = x[20:40]
+                    if x[157:159].strip("0") and x[183:185] != x[157:159]:
+                        esito.append(f"ERRORE {titolo} quadro U {sub.strip()}: pertinenze scoperte {x[157:159]} "
+                                     f"non ripetute nel campo 175-185 ({x[174:185]}) -> avviso W1022")
+    return esito
