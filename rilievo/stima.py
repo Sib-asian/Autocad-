@@ -432,8 +432,9 @@ def html_stima(s: Stima) -> str:
 
     # computo
     h.append("<h2 class='pag'>Computo metrico estimativo</h2>")
-    h.append("<p class='legenda'>Le righe <span>evidenziate</span> contengono misure in ipotesi, "
-             "non rilevate: vanno verificate sul posto.</p>")
+    if any(m.ipotesi for v in s.voci() for m in v.misure):
+        h.append("<p class='legenda'>Le righe <span>evidenziate</span> contengono misure in ipotesi, "
+                 "non rilevate: vanno verificate sul posto.</p>")
     h.append("<table><thead><tr><th style='width:4%'>N.</th><th style='width:13%'>Codice</th>"
              "<th>Descrizione e misure</th><th style='width:6%'>Par.ug.</th><th style='width:6%'>Lung.</th>"
              "<th style='width:6%'>Larg.</th><th style='width:6%'>H/peso</th><th style='width:8%'>Quantità</th>"
@@ -476,7 +477,9 @@ def html_stima(s: Stima) -> str:
         h.append(f"<tr class='tot'><td></td><td colspan='4'>PREZZO DI APPLICAZIONE €/{_e(v.um)}</td>"
                  f"<td class='n'>{it(a.prezzo())}</td></tr></table>")
     if s.note:
-        h.append("<h2>Note, ipotesi e criteri di misura</h2><table class='note'>")
+        tit = ("Note, ipotesi e criteri di misura" if any(m.ipotesi for v in s.voci() for m in v.misure)
+               else "Note e criteri di misura")
+        h.append(f"<h2>{tit}</h2><table class='note'>")
         for t, d in s.note:
             h.append(f"<tr><td>{_e(t)}</td><td>{_e(d)}</td></tr>")
         h.append("</table>")

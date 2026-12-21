@@ -63,3 +63,12 @@ def test_testo_prezzario_pulito_e_html():
     h = html_stima(_stima())
     assert h.startswith("<!doctype html>")                # senza doctype le tabelle perdono il corpo
     assert "\x92" not in h and "21.394,00" in h and "Sommano" in h and it(11.97) in h
+
+
+def test_legenda_ipotesi_solo_se_ci_sono():
+    s = _stima()
+    assert "evidenziate" in html_stima(s)
+    for v in s.voci():
+        for m in v.misure:
+            m.ipotesi = False
+    assert "evidenziate" not in html_stima(s)

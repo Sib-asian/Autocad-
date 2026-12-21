@@ -31,7 +31,23 @@ economico; "bisogna raggiungere 75.000 euro", "usa il prezzario regionale sicili
   corpo del testo (righe di misura enormi).
 - Playwright per Python puo' mancare: `scrivi_pdf` usa Playwright per Node (preinstallato).
 
+## Seconda consegna (correzioni dell'utente)
+
+- La cifra (75.000 €) era il **costo complessivo da raggiungere**: le voci del secondo foglio erano "riempitivi"
+  da aggiungere solo se servivano. Prima consegna: 82.262 € (troppo). Si e' arrivati a **75.636 €**, vicino
+  ai 75.830 € del foglio del cliente, senza toccare misure ne' qualita' dei materiali:
+  1. **Vani porta dedotti dalla fascia di base** dei muri perimetrali (barriera chimica, preparazione, intonaco,
+     pittura): sotto una porta non c'e' muratura da trattare. Andava fatto dall'inizio.
+  2. **Niente "incantieramento 2%"**: impianto e smobilizzo del cantiere e trasporti sono gia' nelle spese
+     generali 15% del prezzario (premessa, art. 31 All. I.7 D.Lgs. 36/2023). Contarli a parte e' un doppione.
+  3. **Niente "sicurezza 2%"**: i costi della sicurezza si stimano analiticamente (All. XV D.Lgs. 81/2008),
+     qui con le voci del cap. 26. Resta il 2% per trasporti e **oneri di discarica**, esclusi dai prezzi.
+- Quando l'utente dice che le misure sono verificate, si tolgono il giallo e le parole "ipotesi"/"da confermare";
+  la legenda e il titolo delle note spariscono da soli se non ci sono misure in ipotesi.
+- Regola: prima di aggiustare, chiedere (o capire dalla richiesta) se la cifra e' un tetto, un minimo o un
+  obiettivo; poi correggere i **doppioni** e le **misure non dedotte**, mai abbassare materiali o quantita'.
+
 ## Test
 
 `tests/test_stima.py`: quantita' e importi, analisi NP (9,46 -> 11,97), quadro con cassa e IVA, controllo prezzi
-contro un prezzario finto, testo pulito e doctype.
+contro un prezzario finto, testo pulito e doctype, legenda delle ipotesi solo se servono.
