@@ -47,6 +47,22 @@ economico; "bisogna raggiungere 75.000 euro", "usa il prezzario regionale sicili
 - Regola: prima di aggiustare, chiedere (o capire dalla richiesta) se la cifra e' un tetto, un minimo o un
   obiettivo; poi correggere i **doppioni** e le **misure non dedotte**, mai abbassare materiali o quantita'.
 
+## Secondo caso (M003): piccola manutenzione di copertura e parapetti
+
+- Il foglio "con la somma" ripeteva le stesse voci del primo con importi a corpo: la cifra (8.824 €) era il
+  **totale lavori, IVA esclusa**, senza quadro economico. Risultato: 8.873,31 € (+0,6%).
+- Voci che il prezzario Sicilia **non ha** e vanno fatte come nuovo prezzo con analisi: scossaline/copertine in
+  lamiera (solo per porte REI), ripassatura del manto (la 21.5.17 e' la revisione completa con smontaggio di
+  tutto il manto: per una "revisione" a ~10 €/m2 degli appunti si intende la ripassatura), pulizia dei canali di
+  gronda, controllo del cornicione.
+- Per il materiale di un NP senza codice esatto si usa il materiale del prezzario piu' simile e lo si dichiara
+  (scossalina a C: lamiera preverniciata della grondaia di pari sviluppo, PR24_15M0112).
+- Stessa voce in due lavorazioni (intonaco di parapetti e sarcitura): **una sola voce con piu' righe di misura**,
+  non due voci con lo stesso codice (`controlla` lo segnala).
+- Spessori in metri (0,025) nelle misure: a video si mostrano con 3 decimali, altrimenti 0,03 sembra un errore.
+- Intonaco esterno "rinzaffo + sestiato" degli appunti = voce 9.1.7; "rete da gruppo" = rete porta intonaco 21.9.8;
+  ponteggio piccolo a telaio = 26.1.1.1 + smontaggio 26.1.3; macerie: trasporto 21.1.25.
+
 ## Test
 
 `tests/test_stima.py`: quantita' e importi, analisi NP (9,46 -> 11,97), quadro con cassa e IVA, controllo prezzi

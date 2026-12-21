@@ -266,7 +266,7 @@ def scrivi_excel(s: Stima, percorso: str | Path) -> None:
                 for c in ws[rm]:
                     c.font = Font(name=F, size=8, italic=c.column == 3)
                     if c.column >= 4:
-                        c.number_format = num
+                        c.number_format = "#,##0.00#;-#,##0.00#;" if 4 <= c.column <= 7 else num
                     if m.ipotesi:
                         c.fill = giallo
             ultima = ws.max_row
@@ -404,7 +404,10 @@ def _e(t: str) -> str:
 
 
 def _num(x, dec=2):
-    return "" if x is None else it(x, dec)
+    """Misura: 2 decimali, 3 se servono (spessori in metri come 0,025)."""
+    if x is None:
+        return ""
+    return it(x, 3) if abs(round(x, 2) - x) > 1e-9 else it(x, dec)
 
 
 def html_stima(s: Stima) -> str:

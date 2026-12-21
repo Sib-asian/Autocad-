@@ -72,3 +72,8 @@ def test_legenda_ipotesi_solo_se_ci_sono():
         for m in v.misure:
             m.ipotesi = False
     assert "evidenziate" not in html_stima(s)
+
+
+def test_misure_con_tre_decimali_non_arrotondate_a_video():
+    from rilievo.stima import _num
+    assert _num(0.025) == "0,025" and _num(1.5) == "1,50" and _num(None) == ""
