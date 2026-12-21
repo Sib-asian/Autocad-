@@ -164,6 +164,7 @@ def controlla(path: str, scala: int = 200, tolleranza_m: float = 0.10) -> list[s
                         esito.append(f"ERRORE {titolo} quadro U {sub.strip()}: pertinenze scoperte {x[157:159]} "
                                      f"non ripetute nel campo 175-185 ({x[174:185]}) -> avviso W1022")
     esito += coerenza_superfici(ann)
+    esito += coerenza_quadri(doc, ann)
     return esito
 
 
@@ -226,4 +227,48 @@ def coerenza_superfici(ann: dict) -> list[str]:
             esito.append(f"{'' if ok else 'ERRORE '}{nome}: poligono F in {t} {fp:.2f} m2, dati metrici {f} m2")
         else:
             esito.append(f"ERRORE {nome}: nessuna scheda con poligono A di {a} m2 (o piu' d'una)")
+    return esito
+
+
+def quadro_b_stampato(doc) -> dict:
+    """Numeri del Quadro B letti dalla prima pagina stampata: unita' in soppressione/variazione/costituzione,
+    numero del Tipo Mappale e causale."""
+    ws = sorted(doc[0].get_text("words"), key=lambda w: (round(w[1]), w[0]))
+    stessa_riga = lambda w, y: abs(w[1] - y) < 3
+    out = {"soppressione": 0, "variazione": 0, "costituzione": 0, "tipo_mappale": "", "causale": ""}
+    for w in ws:
+        if w[4] in ("soppressione", "variazione", "costituzione") and w[0] > 400:
+            dopo = [v for v in ws if stessa_riga(v, w[1]) and v[0] > w[0] + 60 and v[4].isdigit()]
+            out[w[4]] = int(dopo[0][4]) if dopo else 0
+        elif w[4] == "Mappale":
+            dopo = sorted((v for v in ws if stessa_riga(v, w[1]) and w[0] < v[0] < w[0] + 120), key=lambda v: v[0])
+            num = [v[4] for v in dopo if v[4].isdigit()]
+            out["tipo_mappale"] = num[0] if num else ""
+        elif w[4] == "Causali:":
+            dopo = sorted((v for v in ws if stessa_riga(v, w[1]) and v[0] > w[0]), key=lambda v: v[0])
+            out["causale"] = " ".join(v[4] for v in dopo).lower()
+    return out
+
+
+def coerenza_quadri(doc, ann: dict) -> list[str]:
+    """Quadro B stampato contro le righe del Quadro U: ogni unita' soppressa, variata o costituita deve avere
+    la sua riga (S, V, C). Un ampliamento senza Tipo Mappale viene segnalato."""
+    righe = []
+    for titolo, (pg, cont) in ann.items():
+        if titolo.startswith("NCV") and titolo.endswith(".DAT"):
+            righe += [x.lstrip("\n") for x in cont.split("\r") if x.lstrip("\n")[7:8] == "C"]
+    if not righe:
+        return []
+    ops = {"soppressione": "S", "variazione": "V", "costituzione": "C"}
+    b = quadro_b_stampato(doc)
+    esito = []
+    for chiave, op in ops.items():
+        n_u = sum(1 for x in righe if x[24:25] == op)
+        ok = n_u == b[chiave]
+        esito.append(f"{'' if ok else 'ERRORE '}Quadro B unita' in {chiave} {b[chiave]}, righe '{op}' nel Quadro U {n_u}")
+    if "ampliamento" in b["causale"] and not b["tipo_mappale"]:
+        esito.append("ERRORE causale 'ampliamento' senza Tipo Mappale: se cambia la sagoma serve prima il Pregeo approvato")
+    if b["tipo_mappale"]:
+        esito.append(f"VERIFICA Tipo Mappale n. {b['tipo_mappale']}: deve essere il protocollo di APPROVAZIONE del Pregeo, "
+                     "non il numero dell'estratto di mappa")
     return esito

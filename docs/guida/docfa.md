@@ -48,3 +48,13 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
 ## Da sviluppare insieme
 - Quadri successivi (dati delle unita', classamento proposto, poligoni e superfici catastali).
 - Planimetria DOCFA dal nostro DWG (scala, formato e stile richiesti dal catasto) con il programma `rilievo`.
+
+
+## DOCFA respinta (lezione D002)
+- Leggere la nota di rifiuto e dimostrare ogni frase con un numero prima di toccare la pratica.
+- Unita' confinanti che cambiano insieme: UNA sola DOCFA, con elaborato planimetrico ed elenco subalterni;
+  le piante accostate in metri veri devono incastrarsi (sporgenze, rientranze, finestre).
+- Ampliamento o sagoma diversa: prima il Tipo Mappale (Pregeo) approvato; in DOCFA va il suo protocollo di
+  approvazione, non il numero dell'estratto di mappa.
+- Ogni unita' in soppressione del Quadro B deve avere la sua riga S nel Quadro U (`rilievo docfa-controlla`).
+- La corte dichiarata deve essere quella del Catasto Terreni dopo il Tipo Mappale.

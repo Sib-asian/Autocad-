@@ -73,3 +73,33 @@ def test_errori_del_caso_reale_d001_trovati():
     assert any("quadro U" in e for e in err) and any("superficie catastale" in e for e in err)
     err = [e for e in coerenza_superfici(_ann_unita(0, 0, 0, 144, f)) if e.startswith("ERRORE")]
     assert any("poligono F" in e for e in err)       # cortile disegnato ma assente nei dati metrici
+
+
+def _pdf_quadro_b(sopp, cost, tm=""):
+    import pymupdf
+    d = pymupdf.open(); p = d.new_page(width=595, height=842)
+    p.insert_text((32, 140), "Tipo Mappale n." + (f" {tm}" if tm else ""), fontsize=7)
+    p.insert_text((414, 140), "Unita' in soppressione n.", fontsize=7)
+    if sopp:
+        p.insert_text((549, 140), str(sopp), fontsize=7)
+    p.insert_text((414, 154), "in variazione n.", fontsize=7)
+    p.insert_text((414, 168), "in costituzione n.", fontsize=7)
+    if cost:
+        p.insert_text((549, 168), str(cost), fontsize=7)
+    p.insert_text((32, 182), "Causali: ampliamento, ristrutturazione", fontsize=7)
+    return d
+
+
+def test_soppressione_dichiarata_senza_riga_nel_quadro_u():
+    # caso reale D002: Quadro B "soppressione 1", ma nel Quadro U c'e' solo la riga C del nuovo sub
+    from rilievo.docfa_pdf import coerenza_quadri
+    riga_c = "0008000C001000003       C   00090010600000007VIA SAURI"
+    ann = {"NCV008.DAT": (0, "\r".join([riga_c]))}
+    es = coerenza_quadri(_pdf_quadro_b(1, 1, "24751"), ann)
+    assert any(e.startswith("ERRORE") and "soppressione 1" in e and "righe 'S' nel Quadro U 0" in e for e in es)
+    assert any(e.startswith("VERIFICA Tipo Mappale n. 24751") for e in es)
+    riga_s = "0008000C001000003       S   00090010600000006"
+    es = coerenza_quadri(_pdf_quadro_b(1, 1, "24751"), {"NCV008.DAT": (0, "\r".join([riga_s, riga_c]))})
+    assert not any(e.startswith("ERRORE") for e in es)
+    es = coerenza_quadri(_pdf_quadro_b(0, 1), {"NCV008.DAT": (0, riga_c)})
+    assert any("ampliamento' senza Tipo Mappale" in e for e in es)
