@@ -336,3 +336,27 @@ def test_pdf_tavola_in_scala_vera_solo_il_riquadro(tmp_path):
     assert (max(xs) - min(xs)) / 72 * 25.4 < 202           # niente fuori dal riquadro
     linee = [it for g in pag.get_drawings() for it in g["items"] if it[0] == "l"]
     assert any(abs(abs(it[2].x - it[1].x) / 72 * 25.4 - 100) < 0.5 for it in linee)
+
+
+C008 = Path(__file__).parents[1] / "pratiche" / "C008" / "modello" / "assi.yaml"
+
+
+def test_c008_muri_aggiunti_scale_e_confini(tmp_path):
+    """C008: il catastale ha il perimetro a linea singola (facce interne): i muri si aggiungono verso
+    l'esterno; il muro di confine prosegue lungo la scala esterna (`muri_extra`) e scale e confine del
+    cortile sono `linee` libere. Tre piante: piano terra, semicantinato, terrazza."""
+    import ezdxf
+    from rilievo.assi import carica, geometria, locali, pezzetti, pianta_ape_da_assi, piante
+    d = carica(C008)
+    out = pianta_ape_da_assi(d, tmp_path, "C008")
+    assert pezzetti(out["dxf"]) == []
+    pt, sem, ter = piante(d)
+    assert len(locali(pt)) == 7 and abs(sum(p.area for p in locali(pt)) - 93.6) < 0.5
+    g = geometria(pt)
+    from shapely.geometry import Polygon
+    extra = Polygon(pt["muri_extra"][0])
+    pezzo = [q for q in g["massa"].geoms if q.intersects(extra)]
+    assert len(pezzo) == 1 and pezzo[0].area > extra.area * 5  # si fonde con il muro della casa, nessun doppione
+    assert len(g["linee"]) > 15  # gradini, frecce, confine del cortile
+    assert abs(g["fuori"].bounds[2] - g["fuori"].bounds[0] - 8.11) < 0.05  # 7,11 interni + 2 x 0,50
+    assert len(ezdxf.readfile(out["dxf"]).modelspace().query("ARC")) == 12

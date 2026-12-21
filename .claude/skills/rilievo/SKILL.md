@@ -45,6 +45,9 @@ Disegni imprecisi: interpretali con buon senso da tecnico, non ricalcarli.
 - Pianta APE: disegnare **tutto** cio' che il contorno dell'unita' racchiude nel catastale (corridoi, scale
   private); escludere una parte solo se il catastale la separa, e dirlo (lezione C006 v2). Basculanti e portoni
   scorrevoli: porta con `anta: false`.
+- Perimetro a linea singola nel catastale (muri sui confini) = faccia interna: aggiungere lo spessore verso
+  l'esterno, come i muri dello stesso corpo; muri fuori dal contorno con `muri_extra`, scale e confini con
+  `linee`; posizioni dei gradini dal profilo della scansione (lezione C008).
 - Pianta APE su piu' piani: `rilievo assi <pratica> --separati` e consegnare anche un DWG per piano (origine 0,0),
   da importare uno per livello in BlumatiCAD Energy (lezione C007).
   contorno chiuso (controllo automatico di `rilievo assi`). Piu' piani: stesso ingombro esterno (lezione C007).

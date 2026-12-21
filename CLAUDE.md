@@ -10,7 +10,7 @@ tecniche (pianta, prospetti, sezioni) in DWG AutoCAD 2018 e PDF. Si risponde in 
 - Test: `pytest -q` (circa un minuto).
 - Ogni dato non misurato va nel modello con `fonte: ipotesi`: esce in rosso nelle tavole e nel registro.
 - Prima di ogni pratica leggere le lezioni in `docs/lezioni/` del tipo di lavoro (prospetti e sezioni: R001;
-  piante da catastale e APE: C001-C007;
+  piante da catastale e APE: C001-C008;
   completare tavole di un DWG esistente: T001, T002; computo metrico: M001, M002 (estimativo con prezzario Sicilia); DOCFA: docs/guida/docfa.md e D001;
   quote sul PDF catastale: Q001, Q003; DOCFA respinta: D002).
 - Prima di ogni consegna: checklist della skill e `docs/lezioni/RETROSPETTIVA-2026-12.md` (schemi d'errore).

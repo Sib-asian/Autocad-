@@ -127,6 +127,11 @@ def geometria(d: dict) -> dict:
             ext.append(max(altri) / 2 if altri else 0.0)
         pezzi.append(_rettangolo(a - u * ext[0], b + u * ext[1], sp / 2))
     massa = unary_union(pezzi).intersection(fuori)
+    # muri fuori dal contorno (muro di confine che prosegue lungo una scala esterna, pratica C008): si uniscono
+    # alla massa, cosi' il disegno resta un contorno unico senza linee doppie
+    extra = [Polygon(p) for p in d.get("muri_extra", [])]
+    if extra:
+        massa = unary_union([massa, *extra])
     tagli, finestre, ingresso, porte = [], [], None, []
 
     def facce(muro):
@@ -204,8 +209,10 @@ def geometria(d: dict) -> dict:
     for pl in d.get("balconi", []):
         libero = LineString(pl).difference(fuori.buffer(0.005, **MITRA))
         bordi += [g for g in getattr(libero, "geoms", [libero]) if g.length > 0.05]
+    # linee libere disegnate cosi' come sono: gradini e frecce delle scale, confini del cortile (pratica C008)
+    linee = [LineString(pl) for pl in d.get("linee", []) if len(pl) >= 2]
     return {"massa": massa, "anello": anello, "fuori": fuori, "finestre": finestre, "ingresso": ingresso,
-            "balconi": bordi, "porte": porte, "chiuse": bool(d.get("aperture_chiuse"))}
+            "balconi": bordi, "porte": porte, "chiuse": bool(d.get("aperture_chiuse")), "linee": linee}
 
 
 def _pulisci(pts, chiusa: bool, tol: float = 0.0005) -> list:
@@ -283,7 +290,7 @@ def _disegna(msp, g: dict, att: dict, origine) -> None:
             if cern == "a":
                 a, b = b, a
             porta(a, b, n, sp, True)
-    for ln in g["balconi"]:
+    for ln in g["balconi"] + g.get("linee", []):
         msp.add_lwpolyline(_pulisci([T(p) for p in ln.coords], False), dxfattribs=att)
 
 
@@ -335,11 +342,18 @@ def locali_aperti(d: dict, dxf: str | Path, tol: float = 0.02) -> list[tuple[str
             linee.append(LineString(p + p[:1] if e.closed else p))
         elif e.dxftype() == "LINE":
             linee.append(LineString([(e.dxf.start.x, e.dxf.start.y), (e.dxf.end.x, e.dxf.end.y)]))
-    aree = [f.area for f in polygonize(unary_union(linee))]
+    facce = list(polygonize(unary_union(linee)))
     out = []
+    from shapely.affinity import translate
     for p in piante(d):
+        x0, y0 = geometria(p)["fuori"].bounds[:2]
+        ox, oy = (float(v) for v in p.get("origine", (0.0, 0.0)))
         for loc in locali(p):
-            if not any(abs(a - loc.area) < tol for a in aree):
+            loc = translate(loc, ox - x0, oy - y0)  # nel DXF ogni pianta e' spostata nella sua origine
+            # un locale e' chiuso se le facce che lo compongono lo coprono tutto: una scala disegnata dentro il
+            # vano lo divide in piu' facce, ma resta chiuso (pratica C008)
+            dentro = sum(f.area for f in facce if loc.buffer(tol).contains(f))
+            if abs(dentro - loc.area) >= tol * max(1.0, loc.length):
                 out.append((p.get("nome", "Pianta"), round(loc.area, 2)))
     return out
 
