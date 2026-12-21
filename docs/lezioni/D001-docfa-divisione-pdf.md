@@ -59,3 +59,7 @@ cliente (linee gialla e verde): un pezzo di cortile (6 m2) va al sub 2, il resto
   sub 3, l'altro diventa la porta del pezzo di cortile del sub 2.
 - Per segni e scritte si copiano i pixel gia' presenti nel disegno (stesso carattere, stesso spessore); si
   verifica che non tocchino nulla e che le annotazioni dati restino identiche.
+- **Ogni locale nominato nella scheda va nel Mod. 1N parte II della sua unita'** (decisione da ingegnere, non
+  da chiedere): il DIS. del sub 2 (1,62 m2 dal DWG) e' un accessorio a servizio diretto -> "Corridoi,
+  ripostigli" n. 1 / 2 m2, come il DIS. del sub 3. Si aggiornano quadro U del DAT, pagina stampata e .json;
+  si verifica che superficie lorda, consistenza (3 + 2/3 = 3,67 -> 3,5 vani) e rendita non cambino.
