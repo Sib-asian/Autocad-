@@ -50,3 +50,12 @@ cliente (linee gialla e verde): un pezzo di cortile (6 m2) va al sub 2, il resto
 - Scritte nuove sulle immagini: carattere a tratto singolo assottigliato fino alla stessa densita' di
   inchiostro delle scritte originali; il '6' di OpenCV e' deformato, va disegnato a mano.
 - Le descrizioni dell'elenco subalterni devono stare su una riga della pagina stampata ("ABITAZIONE CON CORTILE").
+
+## Revisione 3: ritocchi grafici sulle schede
+- Dopo una divisione ogni vano della nuova unita' deve avere il suo nome: nella scheda del sub 2 il vano
+  piccolo in alto a sinistra era senza scritta (DIS.). Controllo da fare su ogni scheda: ogni locale chiuso ha
+  un nome.
+- Le porte del vecchio subalterno vanno ridistribuite: il cancello sul cortile aveva due segni; uno resta al
+  sub 3, l'altro diventa la porta del pezzo di cortile del sub 2.
+- Per segni e scritte si copiano i pixel gia' presenti nel disegno (stesso carattere, stesso spessore); si
+  verifica che non tocchino nulla e che le annotazioni dati restino identiche.
