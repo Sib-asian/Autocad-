@@ -74,5 +74,7 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
 ## Unita' confinanti: accostare le schede prima di tutto
 `rilievo docfa-accosta A.dxf B.dxf --dx <m>`: con le schede DXF (metri) di due unita' che si toccano, segnala i
 muri di una che cadono dentro i locali dell'altra. Le planimetrie che non si incastrano vengono respinte (D002).
-Quadro D (relazione tecnica): causale, titolo edilizio (tipo, numero, protocollo, data), sub soppressi e
-costituiti, Tipo Mappale; in maiuscolo, senza dati inventati.
+Quadro D (relazione tecnica): formato breve voluto dall'utente, es. "PRATICA CILA N. 137 PROT. 15003 DEL
+12/05/2023 AMPLIAMENTO" (titolo edilizio + causale); non aggiungere altro se non lo chiede.
+DOCFA gira solo su Windows: per "farla tutta" serve il PDF della pratica esportato da DOCFA (come in D001),
+che si completa e si reimporta; da zero mancano identificativi, intestati e dati dell'unita' soppressa.
