@@ -8,14 +8,18 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
 ### Causale di presentazione: Variazione, tipo
 | Caso | Cosa spuntare |
 |---|---|
-| Ampliamento | 5 - Altre: AMPLIAMENTO |
-| Ampliamento + diversa distribuzione interna | 5 - Altre: AMPLIAMENTO E DIVERSA DISTRIBUZIONE DEGLI SPAZI INTERNI |
-| Solo diversa distribuzione interna | 5 - Altre: DIVERSA DISTRIBUZIONE DEGLI SPAZI INTERNI |
-| Correzione di una planimetria errata, senza lavori | 1 - Planimetrica |
+| Ampliamento | 1 - Planimetrica, sotto-causale **d - ampliamento** |
+| Ampliamento + ristrutturazione | 1 - Planimetrica: **d** + **h - ristrutturazione** (sub 8 Platania, 23/12/2026) |
+| Ampliamento + diversa distribuzione interna | 1 - Planimetrica: **d** + **g - diversa distribuzione degli spazi interni** |
+| Divisione / fusione / frazionamento | 1 - Planimetrica: a / c / b, i |
+| Caso non previsto dalle sotto-causali | 5 - Altre, con il testo |
 | Unita' prima "in corso di costruzione" (F/3) ora finita | 3 - Ultimazione di fabbricato urbano |
 | Solo cambio d'uso | 4 - di Destinazione (da ... a ...) |
 | Planimetria mai presentata | 6 - Presentazione planimetria mancante |
 
+- In DOCFA 4 il punto **1 - Planimetrica** apre l'elenco delle sotto-causali codificate (a-i): usare quelle.
+  "5 - Altre" (testo libero) solo se nessuna va bene. (Errore mio del 03/12: avevo indicato 5 - Altre.)
+- Ubicazione: scegliere la via dallo **stradario** (pulsante a sinistra); scritta a mano da' l'avviso W0525.
 - "Variazione completata in data": data di fine dei lavori della variazione (da titolo edilizio o atto).
 
 ### Unita' e altri campi
@@ -42,7 +46,7 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
 ## Pratiche fatte
 | Data | Caso | Note |
 |---|---|---|
-| 03/12/2026 | Ampliamento (1 sub soppresso, 1 costituito) | Causale 5 - Altre: AMPLIAMENTO; compilata dall'utente |
+| 03/12/2026 | Ampliamento (1 sub soppresso, 1 costituito) | Causale: 1 - Planimetrica, d - ampliamento (corretto il 23/12) |
 | 18/12/2026 | Divisione (1 soppresso, 2 costituiti, cortile esclusivo) | PDF corretto: poligoni, W1022, 1N parte I, Nord (D001) |
 
 ## Da sviluppare insieme
@@ -93,3 +97,9 @@ dell'Agenzia). Un DXF 2000 scritto da ezdxf e' stato rifiutato (sub 8 Platania, 
 con spazi ("SF - MURI") non sono validi in R12. Soluzione: `rilievo.docfa_dxf_r12.scheda_r12(src, out, poligoni)`
 copia il modello ufficiale e aggiunge linee e testi sul layer 0 e i poligoni come POLYLINE chiuse sul layer
 DOCFA_POLIGONI spento. In alternativa, da AutoCAD: "Salva con nome" > DXF AutoCAD R12/LT2 o 2000, file chiuso.
+
+## Farla "tutta io": dal PDF esportato
+L'utente compila in DOCFA i quadri che ha davanti (B, U, D, dichiarante), poi esporta il documento
+(NCVnnn.PDF, n = numero della variazione in basso a destra). Io aggiungo planimetria, poligoni e Mod. 1N,
+controllo tutto (`rilievo docfa-controlla`) e rimando il PDF da reimportare. Senza l'esportazione non si parte:
+il tracciato completo dei quadri non e' pubblico e i dati d'archivio (intestati, classamento) stanno in DOCFA.
