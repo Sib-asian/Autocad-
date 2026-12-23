@@ -58,3 +58,15 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
   approvazione, non il numero dell'estratto di mappa.
 - Ogni unita' in soppressione del Quadro B deve avere la sua riga S nel Quadro U (`rilievo docfa-controlla`).
 - La corte dichiarata deve essere quella del Catasto Terreni dopo il Tipo Mappale.
+
+## Mod. 1N parte II, quadro C/1 (dati metrici) dalla scheda DXF
+- Superficie lorda, accessori indiretti, dipendenze e pertinenze scoperte (grigi) li calcola DOCFA dai poligoni:
+  si compilano solo i campi bianchi/viola.
+- Superfici utili: si convertono il DWG della scheda in DXF (metri) e si poligonizzano le linee dei muri; ogni
+  faccia con un'etichetta di locale (o un vano chiaro senza etichetta) e' un locale. Scartare le masse murarie
+  (facce strette e irregolari), scale e pianerottoli in corte.
+- Vani principali: camere, stanze, cucine (anche "ingresso-cucina"). Accessori diretti: bagni/W.C.; corridoi,
+  ingressi, disimpegni, ripostigli, lavanderie dentro l'unita'. Superfici in m2 interi.
+- Altezza media utile (cm): media delle altezze pesata sulle superfici utili di principali e accessori diretti;
+  un locale senza "h" prende l'altezza del corpo di fabbrica in cui sta (dirlo all'utente).
+- Giardino/cortile = il totale delle pertinenze scoperte calcolato da DOCFA (poligono F).
