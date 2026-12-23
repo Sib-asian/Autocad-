@@ -42,3 +42,6 @@ Prima di rifare una DOCFA respinta si consegna un'analisi: cosa e' stato fatto, 
   (DWG delle schede convertiti in DXF): elenca i muri di una scheda che cadono nei locali dell'altra.
 - Regola: prima di compilare i quadri di unita' confinanti, accostare le schede. Se non si incastrano lo si
   dice subito, con l'immagine, prima di dare i numeri del Mod. 1N.
+- Risposta dell'utente: il sub 7 e' stato corretto con un'altra DOCFA e la scheda del sub 7 che avevo era quella
+  vecchia; la DOCFA del sub 8 va da sola. Quindi: accostare sempre con la scheda **in atti o corretta** del
+  confinante; se ho solo una versione vecchia, chiedere prima di segnalare l'errore.
