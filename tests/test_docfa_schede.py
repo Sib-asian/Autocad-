@@ -26,3 +26,16 @@ def test_schede_che_non_si_incastrano(tmp_path):
     # B spostata di 70 cm verso A: il suo muro cade nella cucina di A e il muro di A nel deposito
     err = muri_dentro_locali(a, b, 3.9)
     assert {e[0] for e in err} == {"muro di B nel locale di A", "muro di A nel locale di B"}
+
+
+def test_scheda_r12_dal_modello_ufficiale(tmp_path):
+    from rilievo.docfa_dxf_r12 import scheda_r12
+    src = _scheda(tmp_path / "s.dxf", [(10, 10, 14, 14), (10.3, 10.3, 13.7, 13.7)], [((12, 12), "deposito")])
+    out = tmp_path / "o.dxf"
+    v, nl, nt = scheda_r12(src, out, [[(10, 10), (14, 10), (14, 14), (10, 14)]])
+    d = ezdxf.readfile(out)
+    assert v == d.dxfversion == "AC1009" and (nl, nt) == (8, 1)
+    assert d.layers.get("DOCFA_POLIGONI").is_off()
+    assert all(" " not in la.dxf.name for la in d.layers)  # R12: niente spazi nei nomi dei layer
+    p = d.modelspace().query('POLYLINE[layer=="DOCFA_POLIGONI"]')[0]
+    assert p.is_closed and len(list(p.vertices)) == 4

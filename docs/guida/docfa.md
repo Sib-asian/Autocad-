@@ -86,3 +86,10 @@ Cause, in ordine di frequenza: (1) il file e' ancora aperto in AutoCAD o in ante
 riavviare DOCFA. Il riquadro deve avere il vertice in basso a sinistra in 0,0 e 1 unita' = 1 m.
 Si consegna il DXF R2000 gia' pronto (ezdxf: nuovo documento R2000 e copia delle entita'), con i poligoni come
 polilinee chiuse sul layer DOCFA_POLIGONI spento.
+
+## "Archivio DXF non conforme"
+DOCFA legge i DXF partendo dal suo modello ufficiale (R12, AC1009: `rilievo/dati/docfa_modelli/`, dal sito
+dell'Agenzia). Un DXF 2000 scritto da ezdxf e' stato rifiutato (sub 8 Platania, 23/12/2026); anche i nomi di layer
+con spazi ("SF - MURI") non sono validi in R12. Soluzione: `rilievo.docfa_dxf_r12.scheda_r12(src, out, poligoni)`
+copia il modello ufficiale e aggiunge linee e testi sul layer 0 e i poligoni come POLYLINE chiuse sul layer
+DOCFA_POLIGONI spento. In alternativa, da AutoCAD: "Salva con nome" > DXF AutoCAD R12/LT2 o 2000, file chiuso.
