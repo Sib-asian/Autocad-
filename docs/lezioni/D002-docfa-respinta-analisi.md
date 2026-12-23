@@ -31,3 +31,14 @@ Terreni e la sagoma in mappa non corrisponde ai luoghi.
 ## Regola
 Prima di rifare una DOCFA respinta si consegna un'analisi: cosa e' stato fatto, ogni errore con la prova
 (numero o immagine), come si rifa', quali documenti mancano. Si rifa' solo dopo l'OK dell'utente.
+
+## Seguito (23/12/2026): schede nuove del sub 7 e del sub 8
+- L'utente ha portato le schede nuove (sub 7 abitazione, sub 8 deposito con la tettoia in ampliamento; Tipo
+  Mappale e CILA indicati). Accostate sul muro in comune (scheda B spostata di dx = 5,639 m) **non si incastrano
+  ancora**, con gli stessi numeri del rifiuto: cucina del sub 7 che sporge 3,63 m contro rientranza del sub 8 di
+  2,74 m; tratto di muro 8,40 contro 9,03 m; finestra del deposito piccolo del sub 8 che si apre dentro la
+  cucina del sub 7 e finestra della cucina del sub 7 dentro il deposito.
+- Ora c'e' il controllo automatico: `rilievo docfa-accosta <scheda_A.dxf> <scheda_B.dxf> --dx ... [--dy ...]`
+  (DWG delle schede convertiti in DXF): elenca i muri di una scheda che cadono nei locali dell'altra.
+- Regola: prima di compilare i quadri di unita' confinanti, accostare le schede. Se non si incastrano lo si
+  dice subito, con l'immagine, prima di dare i numeri del Mod. 1N.

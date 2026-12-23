@@ -324,6 +324,16 @@ def cmd_controlla_doc(a) -> int:
     return 1 if tot else 0
 
 
+def cmd_docfa_accosta(a) -> int:
+    """Due schede DOCFA (DXF) di unita' confinanti accostate: muri di una dentro i locali dell'altra (D002)."""
+    from .docfa_schede import muri_dentro_locali
+    err = muri_dentro_locali(a.scheda_a, a.scheda_b, a.dx, a.dy)
+    for chi, area, bb in err:
+        print(f"ERRORE {chi}: {area} m2 in {bb}")
+    print("Le schede si incastrano." if not err else "Le schede NON si incastrano: l'Ufficio le respinge.")
+    return 1 if err else 0
+
+
 def cmd_docfa_controlla(a) -> int:
     from .docfa_pdf import controlla
     esito = controlla(a.pdf)
@@ -411,6 +421,12 @@ def main(argv=None) -> int:
     s.add_argument("--campi", type=int, default=0, help="campi vuoti ammessi (firma, data del cancelliere...)")
     s.add_argument("--esempio", help="documento d'esempio da cui e' nato (per i doppi spazi nuovi)")
     s.set_defaults(f=cmd_controlla_doc)
+    s = sp.add_parser("docfa-accosta", help="due schede DOCFA (DXF) confinanti: si incastrano sul muro comune?")
+    s.add_argument("scheda_a")
+    s.add_argument("scheda_b")
+    s.add_argument("--dx", type=float, required=True, help="spostamento della scheda B (m) per accostarla alla A")
+    s.add_argument("--dy", type=float, default=0.0)
+    s.set_defaults(f=cmd_docfa_accosta)
     s = sp.add_parser("docfa-controlla", help="PDF DOCFA: poligoni chiusi, aree, posizione sul disegno, campo pertinenze (W1022)")
     s.add_argument("pdf")
     s.set_defaults(f=cmd_docfa_controlla)

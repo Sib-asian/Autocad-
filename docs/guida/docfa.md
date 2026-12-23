@@ -70,3 +70,9 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
 - Altezza media utile (cm): media delle altezze pesata sulle superfici utili di principali e accessori diretti;
   un locale senza "h" prende l'altezza del corpo di fabbrica in cui sta (dirlo all'utente).
 - Giardino/cortile = il totale delle pertinenze scoperte calcolato da DOCFA (poligono F).
+
+## Unita' confinanti: accostare le schede prima di tutto
+`rilievo docfa-accosta A.dxf B.dxf --dx <m>`: con le schede DXF (metri) di due unita' che si toccano, segnala i
+muri di una che cadono dentro i locali dell'altra. Le planimetrie che non si incastrano vengono respinte (D002).
+Quadro D (relazione tecnica): causale, titolo edilizio (tipo, numero, protocollo, data), sub soppressi e
+costituiti, Tipo Mappale; in maiuscolo, senza dati inventati.
