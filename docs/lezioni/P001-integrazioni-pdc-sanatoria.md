@@ -29,3 +29,12 @@ delega di incarico; nessun dato inventato.
   ("secondo le modalita' indicate negli elaborati di progetto") e si chiede il dato per renderla specifica.
 - Gli oneri non si calcolano senza la delibera comunale delle tariffe: si chiede subito la tabella (o un calcolo
   precedente dello studio per lo stesso Comune) e le superfici utili/non residenziali delle tavole.
+
+## Seconda consegna
+- Il **modulo PdC** (Mod. PdC L.R. 16/2016) gia' presentato contiene molti dati che servono alle integrazioni: zona di
+  PRG (quadro 3), scarichi (quadro 15), vincolo paesaggistico (16), sismica (12), tecnici incaricati, e se il calcolo del
+  contributo e' stato chiesto allo Sportello Unico (f.2.1). **Va chiesto e letto per primo.** I valori scritti a macchina
+  sono in un font diverso dal modulo (qui Arial): si estraggono per font; le spunte sono glifi, si guardano in immagine.
+- Controllo incrociato: nel modulo 562,57 mq (= s.l.p., piano terra + primo) era scritto nella riga della superficie
+  coperta. Si segnala all'utente, non si corregge da soli.
+- Le tariffe degli oneri del Comune non sono in rete: si chiedono all'ufficio tecnico (o un calcolo dello studio).
