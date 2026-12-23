@@ -24,6 +24,13 @@ io ho aggiunto 1N parte I e II, dati metrici, planimetria e poligoni.
    variata, colonne 221-227, seguito da '0'. Nel PDF esportato prima della scheda quel campo e' a zero.
    Trovato confrontando campo per campo tre PDF prodotti da DOCFA (NCV151, NCV008, NCV009).
 
+8. Terza prova: la scheda risulta (Plan. "Si'", A4 1:200) ma poligoni "--" e "An attempt to open a file
+   failed, it may not exist in the provided path" aprendo la scheda. Il formato dei poligoni e' identico a
+   quello di DOCFA (controllato riga per riga); sospetto: la pratica 157 non e' stata cancellata prima di
+   reimportare e DOCFA tiene il percorso del DXF associato a mano in precedenza (file poi cancellato).
+   Regola: prima di reimportare si CANCELLA la pratica con lo stesso numero; come ripiego si associa in
+   DOCFA la scheda DXF R12 (modello ufficiale) e si disegnano li' i poligoni.
+
 ## Rimedi (nel programma)
 - `legame_schede` in `rilievo docfa-controlla`: ogni scheda citata da un record C, ogni unita' C/V con
   il suo numero di planimetria; ERRORE altrimenti.
