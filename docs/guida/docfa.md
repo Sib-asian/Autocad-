@@ -78,3 +78,11 @@ Quadro D (relazione tecnica): formato breve voluto dall'utente, es. "PRATICA CIL
 12/05/2023 AMPLIAMENTO" (titolo edilizio + causale); non aggiungere altro se non lo chiede.
 DOCFA gira solo su Windows: per "farla tutta" serve il PDF della pratica esportato da DOCFA (come in D001),
 che si completa e si reimporta; da zero mancano identificativi, intestati e dati dell'unita' soppressa.
+
+## Errore IGE_IMAGE_IS_LOCKED all'associazione della planimetria
+Cause, in ordine di frequenza: (1) il file e' ancora aperto in AutoCAD o in anteprima in Esplora risorse;
+(2) e' un DWG/DXF troppo recente: DOCFA vuole **DXF 2000** (i DWG non permettono il layer DOCFA_POLIGONI);
+(3) Windows 64 bit: copiare `ADINIT.DAT` da `DOCFA\PGM` in `C:\Windows\SysWOW64` (32 bit: `System32`) e
+riavviare DOCFA. Il riquadro deve avere il vertice in basso a sinistra in 0,0 e 1 unita' = 1 m.
+Si consegna il DXF R2000 gia' pronto (ezdxf: nuovo documento R2000 e copia delle entita'), con i poligoni come
+polilinee chiuse sul layer DOCFA_POLIGONI spento.
