@@ -175,6 +175,7 @@ def controlla(path: str, scala: int = 200, tolleranza_m: float = 0.10) -> list[s
                     if x[157:159].strip("0") and x[183:185] != x[157:159]:
                         esito.append(f"ERRORE {titolo} quadro U {sub.strip()}: pertinenze scoperte {x[157:159]} "
                                      f"non ripetute nel campo 175-185 ({x[174:185]}) -> avviso W1022")
+    esito += legame_schede(ann)
     esito += coerenza_superfici(ann)
     esito += coerenza_quadri(doc, ann)
     return esito
@@ -183,6 +184,33 @@ def controlla(path: str, scala: int = 200, tolleranza_m: float = 0.10) -> list[s
 def superficie_catastale(a: float, f: float) -> int:
     """DPR 138/98 (gruppo R): vani al 100%, area scoperta esclusiva al 10% fino alla superficie dei vani, 2% oltre."""
     return round(a + 0.10 * min(f, a) + 0.02 * max(0.0, f - a))
+
+
+def legame_schede(ann: dict) -> list[str]:
+    """Lezione D003: DOCFA lega la scheda all'unita' con il numero della planimetria scritto nel record C
+    dell'unita' (colonne 221-227, lo stesso numero del file Nxxxxxxx.001). Se manca, la scheda non si
+    carica (Plan. e Polig. vuoti in Gestione Elaborati Grafici)."""
+    esito = []
+    schede = {t[1:8] for t in ann if re.match(r"N[09]\d{6}\.\d{3}$", t)}
+    citate = set()
+    for titolo, (_pg, cont) in ann.items():
+        if not (titolo.startswith("NCV") and titolo.endswith(".DAT")):
+            continue
+        for x in (r.lstrip("\n") for r in cont.split("\r")):
+            if x[7:8] == "C" and len(x) > 228 and x[24:25] in "CV":
+                ident = x[220:227]
+                sub = x[41:45].lstrip("0") or "0"
+                if ident.strip("0"):
+                    citate.add(ident)
+                    ok = ident in schede
+                    esito.append(f"{'' if ok else 'ERRORE '}sub {sub}: planimetria n. {ident}"
+                                 + ("" if ok else " -> nel PDF non c'e' la scheda con questo numero"))
+                elif schede:
+                    esito.append(f"ERRORE sub {sub}: nessun numero di planimetria nel record C (col. 221-227): "
+                                 "DOCFA non carica la scheda")
+    for ident in sorted(schede - citate):
+        esito.append(f"ERRORE scheda N{ident}: non e' collegata a nessuna unita' del quadro U")
+    return esito
 
 
 def superficie_catastale_t(d: dict) -> int:

@@ -130,3 +130,15 @@ def test_scala_sbagliata_nel_record_area_d003():
     assert p.record_area[37:40] == "200"
     p_bad = Poligono("000001", "A", p.punti, 4, rec_ok[:37] + "002" + rec_ok[40:])
     assert p_bad.record_area[37:40] != "200"
+
+
+def test_scheda_legata_all_unita_d003():
+    """D003: senza il numero della planimetria nel record C (col. 221-227) DOCFA non carica la scheda."""
+    from rilievo.docfa_pdf import legame_schede
+    c = list(("0157000C002000003       C   00090010600000008" + " " * 305))
+    c[200:228] = "    000000000000000000000000"
+    ann = {"N9000157.001": (1, ""), "NCV157.DAT": (0, "".join(c))}
+    assert any(e.startswith("ERRORE sub 8: nessun numero") for e in legame_schede(ann))
+    c[220:227] = "9000157"
+    ann["NCV157.DAT"] = (0, "".join(c))
+    assert legame_schede(ann) == ["sub 8: planimetria n. 9000157"]

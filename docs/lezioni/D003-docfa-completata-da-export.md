@@ -19,7 +19,16 @@ io ho aggiunto 1N parte I e II, dati metrici, planimetria e poligoni.
    (colonne 38-40). Inoltre le annotazioni ATT/NMV fatte con `add_text_annot` si portavano dietro due
    annotazioni Popup che DOCFA non scrive mai.
 
+7. Seconda consegna: ancora nessuna scheda. La vera causa: DOCFA lega la scheda all'unita' con il numero
+   della planimetria (lo stesso del file Nxxxxxxx.001) scritto nel record C dell'unita' costituita o
+   variata, colonne 221-227, seguito da '0'. Nel PDF esportato prima della scheda quel campo e' a zero.
+   Trovato confrontando campo per campo tre PDF prodotti da DOCFA (NCV151, NCV008, NCV009).
+
 ## Rimedi (nel programma)
+- `legame_schede` in `rilievo docfa-controlla`: ogni scheda citata da un record C, ogni unita' C/V con
+  il suo numero di planimetria; ERRORE altrimenti.
+- Regola: prima di dire "importabile", confrontare OGNI campo dei record con un PDF prodotto da DOCFA con
+  la stessa struttura (stesso numero di unita' e schede), non solo i campi che si pensa di aver toccato.
 - `rilievo docfa-controlla` segnala ERRORE se la scala del record area non e' quella della scheda.
 - Le annotazioni dei file di scambio si scrivono come oggetti grezzi uguali a quelli di DOCFA
   (`/Type /Annot /Subtype /Text /Contents /T /NM /Name /Note /F 28 /Rect`), mai con `add_text_annot`.
