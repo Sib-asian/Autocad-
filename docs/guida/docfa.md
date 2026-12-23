@@ -102,4 +102,6 @@ DOCFA_POLIGONI spento. In alternativa, da AutoCAD: "Salva con nome" > DXF AutoCA
 L'utente compila in DOCFA i quadri che ha davanti (B, U, D, dichiarante), poi esporta il documento
 (NCVnnn.PDF, n = numero della variazione in basso a destra). Io aggiungo planimetria, poligoni e Mod. 1N,
 controllo tutto (`rilievo docfa-controlla`) e rimando il PDF da reimportare. Senza l'esportazione non si parte:
-il tracciato completo dei quadri non e' pubblico e i dati d'archivio (intestati, classamento) stanno in DOCFA.
+i dati d'archivio (intestati, classamento) stanno in DOCFA.
+Tracciati ufficiali (DocumentiAttuali, DatiMetrici, DettaglioPoligoniNTF) scaricabili dal sito dell'Agenzia.
+Ricetta completa e trappole (immagine nera senza /Filter, poligoni DPR 138, C/2 con tettoia): lezione D003.

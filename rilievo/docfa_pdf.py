@@ -147,18 +147,30 @@ def controlla(path: str, scala: int = 200, tolleranza_m: float = 0.10) -> list[s
         for p in ps:
             a, ad = p.area_m2(scala), p.area_dichiarata_m2()
             ok = p.chiuso() and len(p.punti) == p.n_dichiarati and ad is not None and abs(a - ad) < 0.02
+            sc = p.record_area[37:40]
+            if sc != f"{scala:03d}":   # lezione D003: con '002' al posto di '200' DOCFA non carica la scheda
+                esito.append(f"ERRORE pag. {pg + 1} {titolo} poligono {p.tipo}: scala nel record area '{sc}', "
+                             f"deve essere '{scala:03d}'")
             esito.append(f"{'' if ok else 'ERRORE '}pag. {pg + 1} {titolo} poligono {p.tipo}: {len(p.punti)} vertici, "
                          f"chiuso {'si' if p.chiuso() else 'NO'}, area {a:.2f} m2 (dichiarata {ad})")
         (dx, dy), d0, d1 = scostamento(img, ps)
+        # px -> m: un pixel vale FOGLIO_W / larghezza unita' DOCFA
+        m_px = FOGLIO_W / img.shape[1] * u
         sp = np.hypot(dx, dy) * u
-        msg = f"pag. {pg + 1} {titolo}: scostamento poligoni-disegno {dx * u:+.2f} m, {dy * u:+.2f} m"
-        esito.append(("ERRORE " if sp > tolleranza_m else "") + msg +
-                     (f" -> spostare i vertici di ({dx}, {dy}) unita'" if sp > tolleranza_m else ""))
+        # lezione D003: con i muri tagliati come vuole il DPR 138/98 (meta' dei muri in comune, max 50 cm dei
+        # perimetrali) i bordi stanno dentro lo spessore dei muri, non sulle linee: va bene se a spostamento
+        # nullo il poligono dista in media al piu' 0,25 m dalle linee del disegno.
+        vicino = d0 * m_px <= 0.25
+        msg = (f"pag. {pg + 1} {titolo}: distanza media poligoni-linee {d0 * m_px:.2f} m; "
+               f"miglior adattamento {dx * u:+.2f} m, {dy * u:+.2f} m")
+        errore = sp > tolleranza_m and not vicino
+        esito.append(("ERRORE " if errore else "") + msg +
+                     (f" -> spostare i vertici di ({dx}, {dy}) unita'" if errore else ""))
     for titolo, (pg, cont) in ann.items():
         if titolo.startswith("NCV") and titolo.endswith(".DAT"):
             righe = [x.lstrip("\n") for x in cont.split("\r")]
             for x in righe:
-                if x[7:8] == "U" and x[16:17] == "H":
+                if x[7:8] == "U" and x[16:17] == "H" and x[246:247] != "C":
                     sub = x[20:40]
                     if x[157:159].strip("0") and x[183:185] != x[157:159]:
                         esito.append(f"ERRORE {titolo} quadro U {sub.strip()}: pertinenze scoperte {x[157:159]} "
@@ -173,6 +185,13 @@ def superficie_catastale(a: float, f: float) -> int:
     return round(a + 0.10 * min(f, a) + 0.02 * max(0.0, f - a))
 
 
+def superficie_catastale_t(d: dict) -> int:
+    """DPR 138/98 gruppo T (C/1 escluso): A 100%, accessori indiretti B 50% e C 25%, balconi/portici D-E 10%,
+    area scoperta esclusiva F 10%."""
+    return round(d.get("A", 0) + 0.5 * d.get("B", 0) + 0.25 * d.get("C", 0)
+                 + 0.10 * (d.get("D", 0) + d.get("E", 0) + d.get("F", 0)))
+
+
 def dati_unita(ann: dict) -> dict:
     """{sub: {A, F (dati metrici), pert_U (due campi del quadro U), sup_cat (quadro C)}} dal PDF DOCFA."""
     u: dict = {}
@@ -181,15 +200,17 @@ def dati_unita(ann: dict) -> dict:
             if len(x) < 20:
                 continue
             sub = x[8:11]
-            if titolo.startswith("NMV") and x[17:19] == "R1":
+            if titolo.startswith("NMV") and re.match(r"[RPT]\d", x[17:19]):
                 d = u.setdefault(sub, {})
+                d["gruppo"] = x[17]
                 for tipo, mq in re.findall(r"([A-Z])(\d{5})\d{8}", x[19:]):
                     d[tipo] = d.get(tipo, 0) + int(mq)
             elif titolo.startswith("NCV") and x[7:8] == "C" and x[24:25] == "C":
-                m = re.search(r"\s(\d+,\d)(\d{5})(\d{10})\s", x)
+                m = re.search(r"\s(\d+,\d)(\d{5})(\d{10})\s", x) or \
+                    re.search(r"[ABC]\d{4}[ \d,]{6}\d(\d{5})(\d{10})", x[100:])
                 if m:
-                    u.setdefault(sub, {})["sup_cat"] = int(m.group(2))
-            elif titolo.startswith("NCV") and x[7:8] == "U" and x[16:17] == "H":
+                    u.setdefault(sub, {})["sup_cat"] = int(m.group(m.lastindex - 1))
+            elif titolo.startswith("NCV") and x[7:8] == "U" and x[16:17] == "H" and x[246:247] != "C":
                 u.setdefault(sub, {})["pert_U"] = (int(x[157:159] or 0), int(x[183:185] or 0))
     return u
 
@@ -210,6 +231,7 @@ def coerenza_superfici(ann: dict) -> list[str]:
             continue
         a, f = d["A"], d.get("F", 0)
         nome = f"sub {int(sub)}"
+        gruppo_t = d.get("gruppo") == "T"
         pert = d.get("pert_U")
         if pert is not None:
             ok = pert[0] == pert[1] == f
@@ -217,10 +239,14 @@ def coerenza_superfici(ann: dict) -> list[str]:
                          + ("" if ok else " -> devono essere uguali (W1022)"))
         sc = d.get("sup_cat")
         if sc is not None:
-            att = superficie_catastale(a, f)
+            att = superficie_catastale_t(d) if gruppo_t else superficie_catastale(a, f)
+            dett = ", ".join(f"{k} {d[k]}" for k in "ABCDEF" if d.get(k))
             esito.append(f"{'' if abs(sc - att) <= 1 else 'ERRORE '}{nome}: superficie catastale {sc} m2 "
-                         f"(da dati metrici {a} + {f} scoperto = {att})")
+                         f"(da dati metrici {dett} = {att})")
         sch = [s for s in schede if round(s[1]) == a]
+        if gruppo_t and len(sch) == 1:
+            esito.append(f"{nome}: poligono A in {sch[0][0]} {sch[0][1]:.2f} m2, dati metrici {a} m2")
+            continue
         if len(sch) == 1:
             t, _, fp = sch[0]
             ok = round(fp) == f

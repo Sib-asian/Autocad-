@@ -103,3 +103,30 @@ def test_soppressione_dichiarata_senza_riga_nel_quadro_u():
     assert not any(e.startswith("ERRORE") for e in es)
     es = coerenza_quadri(_pdf_quadro_b(0, 1), {"NCV008.DAT": (0, riga_c)})
     assert any("ampliamento' senza Tipo Mappale" in e for e in es)
+
+
+def test_superficie_catastale_gruppo_t_d003():
+    """D003: C/2 con tettoia aperta: vani al 100%, tettoia (poligono D) al 10%."""
+    from rilievo.docfa_pdf import superficie_catastale_t
+    assert superficie_catastale_t({"A": 78, "D": 15}) == 80
+    assert superficie_catastale_t({"A": 60, "B": 10, "C": 8, "F": 30}) == 70
+
+
+def test_dati_unita_c2_non_letto_come_abitazione():
+    """D003: il quadro U di un C/2 ha spazi dove l'abitazione ha le pertinenze: non deve fermare il controllo."""
+    from rilievo.docfa_pdf import dati_unita
+    h = list(("0157000U00200000H" + " " * 333))
+    h[246:249] = "C02"
+    nmv = "0157000C002000002T2A0007801500000D0001500000000" + " 0000000000000" * 19
+    u = dati_unita({"NCV157.DAT": (0, "".join(h)), "NMV157.DAT": (0, nmv)})
+    assert u["002"]["A"] == 78 and u["002"]["D"] == 15 and u["002"]["gruppo"] == "T"
+    assert "pert_U" not in u["002"]
+
+
+def test_scala_sbagliata_nel_record_area_d003():
+    """D003: il record AR portava '002' invece di '200': DOCFA non ha caricato la scheda."""
+    rec_ok = "14000001ARA " + "%015d" % 7830 + "0" * 10 + "200" + "%07d" % 7830 + "150"
+    p = Poligono("000001", "A", [(0, 0), (10, 0), (10, 10), (0, 0)], 4, rec_ok)
+    assert p.record_area[37:40] == "200"
+    p_bad = Poligono("000001", "A", p.punti, 4, rec_ok[:37] + "002" + rec_ok[40:])
+    assert p_bad.record_area[37:40] != "200"

@@ -14,6 +14,7 @@ Prima di iniziare una pratica si leggono tutte le lezioni del tipo di lavoro ric
 | C006 | Appartamento + garage in un DWG per APE: facce esterne con spessore per lato, pilastri, piu' piante | `C006-appartamento-e-garage-un-dwg.md` |
 | C007 | Casa su due piani per APE: porte disegnate e chiuse (`aperture_chiuse`), stesso ingombro ai piani | `C007-due-piani-porte-chiuse.md` |
 | D001 | PDF DOCFA di divisione: poligoni spostati di 2 m, W1022, Nord e sub mancanti (`rilievo docfa-controlla`) | `D001-docfa-divisione-pdf.md` |
+| D003 | DOCFA completata dal PDF esportato: 1N, dati metrici, scheda e poligoni DPR 138 per un C/2 con tettoia | `D003-docfa-completata-da-export.md` |
 | Q001 | quote disegnate sul PDF della planimetria catastale (+ pagina a 1:100) | [Q001-quote-su-pdf-catastale.md](Q001-quote-su-pdf-catastale.md) |
 | Q003 | tutti i lati di tutti i vani, senza sovrapposizioni ne' pareti spezzate dalle porte | [Q003-quote-vani-pulite.md](Q003-quote-vani-pulite.md) |
 | M001 | computo metrico delle opere di completamento da DWG + relazione L.10 | [M001-computo-metrico-completamento.md](M001-computo-metrico-completamento.md) |
