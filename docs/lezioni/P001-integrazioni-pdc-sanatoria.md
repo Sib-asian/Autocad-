@@ -1,0 +1,31 @@
+# P001 - Integrazioni richieste dal Comune per un PdC in sanatoria
+
+Lavoro: il Comune sospende la richiesta di Permesso di Costruire in sanatoria (art. 36 DPR 380) e chiede
+documenti. L'utente segna quelli che ha gia' (tavole, relazione, pareri). Dati presi da relazione tecnica e
+delega di incarico; nessun dato inventato.
+
+## Cosa si redige e su quale norma (Sicilia)
+
+| Richiesta del Comune | Documento | Riferimento giusto |
+|---|---|---|
+| Lettera di affidamento incarico | firmata da tutti i proprietari/committenti + accettazione del tecnico | art. 31 L.R. 23/2021 (l'art. 36 L.R. 1/2019 citato nei vecchi modelli e' abrogato) e art. 9 c.4 D.L. 1/2012 |
+| Dichiarazione di soddisfo spettanze | testo dell'**Allegato A** della L.R. 23/2021 (modello regionale), firmata dal progettista | art. 31 c.2 L.R. 23/2021, art. 47 DPR 445 |
+| Autocertificazione igienico-sanitaria | modello dello studio, con le altezze del progetto | art. 96 L.R. 11/2010, D.M. 5/7/1975 |
+| Dichiarazione di conformita' urbanistica | asseverazione del progettista: PRG, regolamento, norme di settore, doppia conformita' | art. 20 c.1 DPR 380; art. 36 recepito dall'art. 16 L.R. 27/2024 |
+| Dichiarazione antimafia | una per ogni persona nominata dal Comune | art. 89 e art. 67 D.Lgs. 159/2011, artt. 46-47 DPR 445 |
+| Calcolo oneri concessori | serve la tabella oneri del Comune e le superfici delle tavole | art. 16 DPR 380; in sanatoria oblazione = contributo doppio |
+| Marche da bollo | non e' un documento: si comprano | - |
+
+## Regole
+
+- Prima di scrivere si **controlla la norma citata** nei modelli: L.R. 1/2019 art. 36 e L.R. 16/2016 art. 14 sono
+  abrogati (da L.R. 23/2021 e L.R. 27/2024). Si cita la norma vigente e si avvisa l'utente se la relazione
+  gia' depositata cita quella abrogata.
+- Si **ricontano i numeri della relazione** prima di asseverarli: qui il volume tornava (1922,15 -> 1912,09 mc)
+  ma la superficie coperta a piano terra cresceva di 10,89 mq mentre il testo diceva "inalterata". Lo si dice
+  all'utente: la dichiarazione assevera solo cio' che torna (il volume).
+- Data e firme restano da mettere a mano al momento della firma (sono i soli campi vuoti; `controlla-doc` li elenca).
+- Dove manca un dato (approvvigionamento idrico, scarico reflui, zona di PRG) si scrive la frase vera e generale
+  ("secondo le modalita' indicate negli elaborati di progetto") e si chiede il dato per renderla specifica.
+- Gli oneri non si calcolano senza la delibera comunale delle tariffe: si chiede subito la tabella (o un calcolo
+  precedente dello studio per lo stesso Comune) e le superfici utili/non residenziali delle tavole.
