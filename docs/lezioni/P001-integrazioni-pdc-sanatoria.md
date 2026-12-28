@@ -46,3 +46,16 @@ delega di incarico; nessun dato inventato.
 - Si modifica il suo file (XML del docx) e non si rigenera da zero, cosi' le sue scelte di formato restano.
 - Refusi tipici da cercare nel file ritoccato a mano: righe unite ("n. 6195018"), la parola "Schema" rimasta nel
   titolo, frasi tolte che servono (la copia del documento d'identita' per il DPR 445).
+
+## Demolizione e ricostruzione in zona E (verifica sulle fonti)
+- Fonti: NTA del PRG di Fiumefreddo (sito del Comune, ed. 2013) e D.D.G. 991/DRU del 20/12/2010 (archivio PRG
+  SITR Regione). Il decreto contiene prescrizioni che nelle NTA non ci sono: si leggono **tutti e due**.
+- Zona E (NTA artt. 61-64): nuove case solo per chi conduce il fondo (0,03 mc/mq, lotto >= 5.000 mq); sugli
+  edifici esistenti valgono le norme regionali (art. 62.2) e il riuso dell'esistente e' preferito (art. 62.4).
+- D.D.G. 991: gli edifici "di particolare interesse testimoniale" segnati sulla planimetria di piano (E1/E2)
+  ammettono solo manutenzione, restauro e ristrutturazione per agriturismo/turismo rurale: niente demolizione.
+- Art. 3 c.1 lett. d) DPR 380 (recepito dinamicamente, art. 1 L.R. 16/2016): demolire e ricostruire e'
+  ristrutturazione anche con sagoma/sedime diversi, MA se l'immobile e' vincolato (D.Lgs. 42/2004, fuori dalle
+  aree artt. 136 c.1 c-d e 142) serve stessa sagoma, prospetti, sedime e volume, altrimenti e' nuova costruzione.
+- Quindi prima di asseverare: sottozona (E1/E2/E3), edificio non "testimoniale" sulla tavola, tipo di vincolo
+  dal parere della Soprintendenza, sedime invariato.
