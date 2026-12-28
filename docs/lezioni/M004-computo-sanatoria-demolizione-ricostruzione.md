@@ -80,3 +80,18 @@ L'utente: il contributo e' il 6% del computo, raddoppiato perche' in sanatoria; 
   immobiliare" -> un solo quadro elettrico, una cucina, uno scaldacqua (prima ne avevo contati due).
 - Stesso codice di prezzario in due capitoli (eseguito e completamento) ora e' ammesso da `controlla`; il doppione
   resta errore solo dentro lo stesso capitolo.
+
+## Quarta richiesta: "togli qualche pilastro o demolizione dalle opere eseguite"
+
+- Rifiutato: le opere eseguite sono quelle che il tecnico comunale verifica al sopralluogo contro lo stato di
+  fatto. Si offre invece il **ricontrollo delle misure**, togliendo solo le sovrastime vere.
+- Sovrastime trovate e corrette (parte 1 da 153.289,54 a 150.745,22 €):
+  - ferro a incidenza (kg/m³) sostituito dal **conteggio delle distinte**: `pdftotext` delle tavole strutturali,
+    regex `(\d+)Ø(\d+) L=(\d+)` per le barre e `1Ø8/\d+\(N=(\d+)\)` per le staffe; platea dalla maglia
+    (Ø16/25 doppia: 25,25 kg/m² + 8% sovrapposizioni + risvolti). Attenzione: i conti veri possono anche salire
+    (qui le travi sono risultate piu' armate dell'incidenza);
+  - **nodi trave-pilastro** contati due volte (travi misurate in asse e pilastri a tutta altezza): dedurli;
+  - scavo alla profondita' reale (platea + magrone) e margine di lavoro 0,30 m.
+- Le riduzioni forti dipendono da **fatti da chiedere**, non da scegliere: materiale delle tamponature gia' fatte
+  (poroton 30 cm 115,84 €/m² contro cassa vuota 2.1.9 71,43 €/m²) e tipo dei vecchi solai demoliti (ferro e
+  tavelloni 21.1.12 contro tetto in legno e coppi 21.1.19 + 21.1.21 + 21.1.22).
