@@ -42,3 +42,21 @@ percentuale sul computo: deve essere completo ma senza voci superflue.
   non c'e' la distinta delle armature.
 - Coperture al 35%: superfici inclinate = proiezione x 1,0595; isolante e coppi sulle falde con lo sporto.
 - Nella risposta all'utente: totale, scelte fatte per contenere il costo, esclusioni, cosa resta da confermare.
+
+## Seconda consegna: computo "certo da presentare"
+
+L'utente: "queste cose da sapere devi fare in modo che siano già incluse quindi niente cose in giallo ecc devi
+fare un computo certo da presentare".
+
+- Un computo **da presentare al Comune** non ha righe in giallo, frasi di dubbio ("da confermare", "se la
+  Soprintendenza...") ne' una lista "da sapere": ogni scelta e' presa dal tecnico e scritta in modo affermativo.
+  Il giallo serve solo per i computi di lavoro interni.
+- Controllo automatico: `controlla_definitivo(stima)` deve dare 0 errori prima di consegnare (test
+  `test_computo_da_presentare_senza_ipotesi_ne_dubbi`).
+- **Impianti inclusi** se la relazione dice che verranno installati: elettrico (cap. 14: punti luce, comandi,
+  punti presa, dorsali, centralino, magnetotermici, differenziali; terra 16.6.8), idrico-sanitario (cap. 15:
+  sanitari, punti acqua a collettore 15.4.1, scarichi 15.4.2, colonne PVC 15.4.14, pozzetti 15.4.23),
+  climatizzatori a pompa di calore 24.3.5 (riscaldamento), scaldacqua 24.2.2. Il prezzario Sicilia 2024 **non ha la
+  fossa Imhoff**: il trattamento dei reflui si dichiara escluso perche' oggetto dell'autorizzazione allo scarico.
+- Le quantita' degli impianti si contano dai locali della pianta di progetto (vani, w.c., disimpegni, cucine) e
+  si scrive il conteggio nella riga di misura.

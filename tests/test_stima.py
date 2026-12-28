@@ -89,3 +89,17 @@ def test_nota_della_voce_stampata_in_pdf_ed_excel(tmp_path):
     scrivi_excel(s, p)
     testi = [c.value for r in load_workbook(p)["Computo"].iter_rows() for c in r if isinstance(c.value, str)]
     assert any("Scelta: barriera chimica" in t for t in testi)
+
+
+def test_computo_da_presentare_senza_ipotesi_ne_dubbi():
+    from rilievo.stima import controlla_definitivo
+    s = _stima()
+    assert any("ipotesi" in e for e in controlla_definitivo(s))  # la stima d'esempio ha misure in giallo
+    for v in s.voci():
+        for m in v.misure:
+            m.ipotesi = False
+    assert controlla_definitivo(s) == []
+    s.voci()[0].misure[0].ipotesi = True
+    s.voci()[0].nota = "Spessore da confermare con la relazione."
+    err = controlla_definitivo(s)
+    assert any("ipotesi" in e for e in err) and any("da confermare" in e for e in err)

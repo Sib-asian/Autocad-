@@ -175,6 +175,28 @@ def controlla(s: Stima) -> list[str]:
                 err.append(f"{v.codice}: prezzo {v.prezzo} diverso dall'analisi {v.analisi.prezzo()}")
     return err
 
+DUBBI = ("da confermare", "da verificare", "ipotesi", "presumibil", "se la soprintendenza", "da definire",
+         "a scelta della d.l. da", "eventual")
+
+
+def controlla_definitivo(s: Stima) -> list[str]:
+    """Computo da presentare: nessuna misura in ipotesi (giallo) e nessuna frase di dubbio nelle note."""
+    err = []
+    for v in s.voci():
+        for m in v.misure:
+            if m.ipotesi:
+                err.append(f"{v.codice}: misura in ipotesi '{m.descr[:50]}'")
+        testi = [v.nota] + [m.descr for m in v.misure]
+        for t in testi:
+            for d in DUBBI:
+                if d in (t or "").lower():
+                    err.append(f"{v.codice}: '{d}' in '{t[:60]}'")
+    for titolo, testo in s.note:
+        for d in DUBBI:
+            if d in f"{titolo} {testo}".lower():
+                err.append(f"nota '{titolo}': '{d}'")
+    return err
+
 
 def verifica_prezzi(s: Stima, prezzario: dict[str, tuple[str, float]]) -> list[str]:
     """Ogni codice di prezzario deve esistere con la stessa unita' e lo stesso prezzo; vale anche per i
