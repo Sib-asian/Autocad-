@@ -144,3 +144,6 @@ Nella **parte eseguita** non si sceglie niente: cambia solo se un fatto (materia
   ristrutturazione (vincolo paesaggistico e sedime: vedi P001), che l'edificio sia unifamiliare prima e dopo
   (qui i corpi vengono fusi in un'unica unita'), come il Comune applica la norma.
 - Prima di ridurre il computo, controllare sempre esenzioni e riduzioni di legge sul contributo.
+- Vecchie coperture del corpo B: in legno e coppi (dato della committenza) -> 21.1.19 + 21.1.21 + 21.1.22
+  (33,77 €/m²) invece di 21.1.12 ferro e tavelloni (40,19), risulta 0,15 m invece di 0,25. Parte 1: 136.625,33 €.
+  Il dato riferito va scritto nella nota ("come riferito dalla committenza").
