@@ -95,3 +95,16 @@ L'utente: il contributo e' il 6% del computo, raddoppiato perche' in sanatoria; 
 - Le riduzioni forti dipendono da **fatti da chiedere**, non da scegliere: materiale delle tamponature gia' fatte
   (poroton 30 cm 115,84 €/m² contro cassa vuota 2.1.9 71,43 €/m²) e tipo dei vecchi solai demoliti (ferro e
   tavelloni 21.1.12 contro tetto in legno e coppi 21.1.19 + 21.1.21 + 21.1.22).
+
+## Quinta richiesta: "fai scendere ancora il tutto"
+
+Nella **parte da costruire** il progetto si puo' scegliere: si risparmia con scelte a norma, scritte nella nota
+della voce (sono il progetto, non dimenticanze). Qui da 283.380 a 263.883 €:
+- pavimenti interni in marmette di graniglia 5.1.1 (43,28) invece di monocottura 5.1.6 (60,62);
+- terrazzi in grès rosso 5.1.4 (40,55, aspetto cotto) invece di klinker 5.1.7 (54,38);
+- intonaco esterno premiscelato 9.1.8 e pittura al quarzo 11.2.3 invece di 9.1.7 e silicati 11.2.1;
+- infissi PVC 8.2.1.1 (U 2,0) invece di 8.2.1.2: verificare la **zona climatica** sul DPR 412/93 prima di
+  scrivere il limite (Fiumefreddo e' C, 915 GG, limite 2,0 W/m²K; avevo scritto B a memoria: errore);
+- ringhiere a bacchette semplici 18 kg/m (dettagliate nella nota) invece di 25;
+- ponteggio: un mese oltre il primo, non due.
+Nella **parte eseguita** non si sceglie niente: cambia solo se un fatto (materiale reale) lo dimostra.
