@@ -99,7 +99,7 @@ L'utente: il contributo e' il 6% del computo, raddoppiato perche' in sanatoria; 
 ## Quinta richiesta: "fai scendere ancora il tutto"
 
 Nella **parte da costruire** il progetto si puo' scegliere: si risparmia con scelte a norma, scritte nella nota
-della voce (sono il progetto, non dimenticanze). Qui da 283.380 a 263.883 €:
+della voce (sono il progetto, non dimenticanze). Qui da 283.380 a 265.883 €:
 - pavimenti interni in marmette di graniglia 5.1.1 (43,28) invece di monocottura 5.1.6 (60,62);
 - terrazzi in grès rosso 5.1.4 (40,55, aspetto cotto) invece di klinker 5.1.7 (54,38);
 - intonaco esterno premiscelato 9.1.8 e pittura al quarzo 11.2.3 invece di 9.1.7 e silicati 11.2.1;
