@@ -128,3 +128,7 @@ Nella **parte eseguita** non si sceglie niente: cambia solo se un fatto (materia
   non superi il **50% del costo delle nuove costruzioni** (costo unitario regionale del c. 12, metodo tabellare)
   e che la quota non superi il 10%. Chiedere all'Ufficio Tecnico se la delibera c'e' e se la base e' il computo
   o il tabellare; poi confrontare le due basi.
+- Parte 1 ricontrollata contro le tavole: il **magrone** sotto la platea non e' nella Tav. 1/A strutturale (ne'
+  disegnato ne' in legenda) e lo avevo aggiunto io: tolto, scavo alla profondita' della sola platea (0,40). Se
+  in cantiere e' stato gettato, va rimesso. Regola: nelle opere eseguite solo cio' che tavole o stato di fatto
+  mostrano.
