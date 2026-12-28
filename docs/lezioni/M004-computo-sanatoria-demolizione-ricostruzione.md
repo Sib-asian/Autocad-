@@ -118,3 +118,13 @@ Nella **parte eseguita** non si sceglie niente: cambia solo se un fatto (materia
   vetrati 8.2.5.1, docce 70x70, soglie e davanzali in perlato 2 cm 10.1.1.2. Restano: coppi siciliani (relazione
   e vincolo), isolante di copertura e massetto isolante (limiti di trasmittanza zona C).
 - Risultato: parte 1 141.415,56 €, parte 2 261.469,73 €, totale 402.885,29 €.
+
+## Settima richiesta: "gioca con i numeri, lo chiede l'ingegnere"
+
+- Rifiutato di nuovo, anche se la richiesta viene dal tecnico: quantita' o prezzi falsati in un computo
+  asseverato per pagare meno al Comune sono un falso, a prescindere da chi lo chiede.
+- La leva lecita grossa non e' nel computo ma nella **base di calcolo del contributo**: L.R. 16/2016 art. 7
+  c. 13 (testo vigente, L.R. 23/2021): per la ristrutturazione edilizia il Comune puo' deliberare che il costo
+  non superi il **50% del costo delle nuove costruzioni** (costo unitario regionale del c. 12, metodo tabellare)
+  e che la quota non superi il 10%. Chiedere all'Ufficio Tecnico se la delibera c'e' e se la base e' il computo
+  o il tabellare; poi confrontare le due basi.
