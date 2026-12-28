@@ -132,3 +132,15 @@ Nella **parte eseguita** non si sceglie niente: cambia solo se un fatto (materia
   disegnato ne' in legenda) e lo avevo aggiunto io: tolto, scavo alla profondita' della sola platea (0,40). Se
   in cantiere e' stato gettato, va rimesso. Regola: nelle opere eseguite solo cio' che tavole o stato di fatto
   mostrano.
+
+## Leva lecita piu' forte: edificio unifamiliare (gratuita' e oblazione non raddoppiata)
+
+- L.R. 16/2016 art. 8 c. 3 lett. b (= art. 17 c. 3 lett. b DPR 380): il contributo **non e' dovuto** per la
+  ristrutturazione (e l'ampliamento fino al 20%) di **edifici unifamiliari**.
+- Art. 36 c. 2 DPR 380 (recepito in Sicilia dall'art. 16 L.R. 27/2024): l'oblazione e' il contributo in misura
+  doppia, **ma in caso di gratuita' a norma di legge e' pari a quella dell'art. 16** (non raddoppiata).
+- Quindi, se l'intervento e' ristrutturazione di un unifamiliare, si paga una volta il contributo sulle opere
+  eseguite e niente sul completamento. Da far valere all'ingegnere con il Comune, verificando: che resti
+  ristrutturazione (vincolo paesaggistico e sedime: vedi P001), che l'edificio sia unifamiliare prima e dopo
+  (qui i corpi vengono fusi in un'unica unita'), come il Comune applica la norma.
+- Prima di ridurre il computo, controllare sempre esenzioni e riduzioni di legge sul contributo.
