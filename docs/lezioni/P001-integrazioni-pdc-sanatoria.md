@@ -59,3 +59,17 @@ delega di incarico; nessun dato inventato.
   aree artt. 136 c.1 c-d e 142) serve stessa sagoma, prospetti, sedime e volume, altrimenti e' nuova costruzione.
 - Quindi prima di asseverare: sottozona (E1/E2/E3), edificio non "testimoniale" sulla tavola, tipo di vincolo
   dal parere della Soprintendenza, sedime invariato.
+
+## Trovare da soli posizione e vincolo paesaggistico (metodo)
+- Posizione della particella: WMS del Catasto (Agenzia Entrate, servizio INSPIRE), GetMap con `CRS=EPSG:6706`
+  (ordine lat,lon), al massimo 2048 px. Layer `CP.CadastralZoning` per trovare il foglio, poi
+  `CP.CadastralParcel,codice_plla,fabbricati` per leggere i numeri. GetFeatureInfo e' disattivato (ERRX-2).
+  Il layer `acque` serve per misurare la distanza edifici-corso d'acqua (fascia di 150 m dell'art. 142 lett. c).
+- Strade, ferrovie e torrenti con il nome: Overpass sul mirror maps.mail.ru (gli altri qui non rispondono).
+- Piano Paesaggistico di Catania: i perimetri delle aree art. 134 lett. c sono descritti **a parole** nelle
+  "schede lett. c" degli allegati; i livelli di tutela dei contesti sono nelle norme di attuazione.
+- Regola: un'area art. 134 lett. c **non** rientra nelle eccezioni dell'art. 3 lett. d) DPR 380 (solo
+  art. 136 c.1 lett. c-d e art. 142): demolire e ricostruire resta ristrutturazione solo con stessa sagoma,
+  prospetti, sedime e volume; altrimenti e' nuova costruzione.
+- Le tavole di zonizzazione del PRG spesso non sono online: la sottozona si chiede all'ufficio tecnico o si
+  legge sul certificato di destinazione urbanistica.
