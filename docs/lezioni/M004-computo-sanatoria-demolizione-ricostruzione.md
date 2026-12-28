@@ -1,0 +1,44 @@
+# M004 - Computo estimativo per un PdC in sanatoria (demolizione e ricostruzione con telaio in c.a.)
+
+Richiesta: computo "essenziale ma professionale" di demolizione, strutture in c.a., tamponature e finiture, per una
+pratica di sanatoria in cui il committente ha gia' pagato molte sanzioni. Il costo di costruzione si calcola in
+percentuale sul computo: deve essere completo ma senza voci superflue.
+
+## Metodo
+
+1. **Fonti delle misure, in quest'ordine**: tavole strutturali 1:50 (platea, pilastri, travi, solai: misure
+   vettoriali con pdfplumber), tavole architettoniche 1:100 (piante e prospetti: aperture, perimetri, altezze),
+   relazione tecnica (volumi preesistenti per la demolizione vuoto per pieno, superfici e altezze di progetto).
+   Ogni riga di misura dice da dove viene il numero.
+2. **Stato di fatto vs progetto**: si demolisce solo quello che sparisce (volumi della relazione); i muri vecchi
+   che restano non si rifanno, si intonacano (intonaco cementizio) o restano a vista.
+3. **Struttura del computo**: A demolizioni e scavi; B c.a. (magrone, platea, elevazione, casseforme, ferro per
+   incidenza in giallo); C solai (piani e inclinati >10° sono voci diverse: 3.3.1 e 3.3.2); D murature;
+   E coperture e terrazzi; F intonaci e tinte; G massetti e pavimenti; H infissi e pietra; S sicurezza (cap. 26).
+4. **"Giocare" sul progetto** (sempre scritto nella nota della voce, mai di nascosto):
+   - copertura in latero-cemento sulle travi gia' previste invece dell'orditura in legno "presumibile";
+   - intonaco civile + silicati invece del cocciopesto; klinker in tinta cotto invece del cotto;
+   - infissi in PVC effetto legno (con avviso: la Soprintendenza puo' chiedere il legno);
+   - intonaco di gesso (9.1.3) sulle pareti nuove, cementizio (9.1.2) solo su muri vecchi e bagni;
+   - terra di scavo riutilizzata in sito (niente trasporto).
+5. **Esclusioni dichiarate nelle note**: impianti (computo a parte), sistemazioni esterne e cornici in pietra
+   proposte come migliorative, oneri di discarica, recinzione e baraccamenti.
+
+## Errori trovati e rimedi
+
+| Errore | Causa | Rimedio permanente |
+|---|---|---|
+| Le note delle voci (scelte progettuali) non uscivano nel PDF ne' nell'Excel | `Voce.nota` esisteva ma `html_stima`/`scrivi_excel` non la stampavano | stampata in corsivo sotto la descrizione; test `test_nota_della_voce_stampata_in_pdf_ed_excel` |
+| Ringhiere con la sola 7.1.2 | la 7.1.1/7.1.2 e' **solo fornitura** | sempre la coppia 7.1.1 o 7.1.2 + **7.1.3 posa** (stessi kg) |
+| Codici del prezzario non trovati | nell'XLS 2024 i codici hanno il prefisso `SIC24_` | togliere il prefisso quando si costruisce il dizionario per `verifica_prezzi` |
+| Test che non partono in un container nuovo | pacchetto non installato (`shapely`, `rilievo`) | prima di tutto `pip install -e .[test]` |
+
+## Regole nuove
+
+- Per ogni voce "fornitura" controllare se nel prezzario c'e' la voce di **posa** separata (ferro 7.1.3, ecc.).
+- Tamponature: si detraggono travi e pilastri del telaio e i vani oltre 1 m²; intonaci esterni vuoto per pieno
+  sotto i 4 m² (gli squarci compensano).
+- Ferro: incidenza per m³ (platea 80, pilastri 150, travi 130, cordoli 100 kg/m³) sempre **in giallo** finche'
+  non c'e' la distinta delle armature.
+- Coperture al 35%: superfici inclinate = proiezione x 1,0595; isolante e coppi sulle falde con lo sporto.
+- Nella risposta all'utente: totale, scelte fatte per contenere il costo, esclusioni, cosa resta da confermare.

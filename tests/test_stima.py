@@ -77,3 +77,15 @@ def test_legenda_ipotesi_solo_se_ci_sono():
 def test_misure_con_tre_decimali_non_arrotondate_a_video():
     from rilievo.stima import _num
     assert _num(0.025) == "0,025" and _num(1.5) == "1,50" and _num(None) == ""
+
+
+def test_nota_della_voce_stampata_in_pdf_ed_excel(tmp_path):
+    from openpyxl import load_workbook
+    from rilievo.stima import scrivi_excel
+    s = _stima()
+    s.voci()[0].nota = "Scelta: barriera chimica al posto del taglio meccanico."
+    assert "Scelta: barriera chimica" in html_stima(s)
+    p = tmp_path / "c.xlsx"
+    scrivi_excel(s, p)
+    testi = [c.value for r in load_workbook(p)["Computo"].iter_rows() for c in r if isinstance(c.value, str)]
+    assert any("Scelta: barriera chimica" in t for t in testi)

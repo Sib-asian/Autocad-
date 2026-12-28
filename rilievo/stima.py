@@ -257,6 +257,12 @@ def scrivi_excel(s: Stima, percorso: str | Path) -> None:
             ws.row_dimensions[rv].height = min(409, 12 * (1 + len(v.descrizione) // 95))
             for c in ws[rv]:
                 c.font = Font(name=F, size=8, bold=c.column <= 2)
+            if v.nota:  # scelta progettuale o criterio di misura della voce
+                ws.append(["", "", "Nota: " + v.nota])
+                rn = ws.max_row
+                ws.cell(rn, 3).font = Font(name=F, size=8, italic=True)
+                ws.cell(rn, 3).alignment = Alignment(wrap_text=True, vertical="top")
+                ws.row_dimensions[rn].height = min(409, 12 * (1 + len(v.nota) // 60))
             prima = ws.max_row + 1
             for m in v.misure:
                 ws.append(["", "", m.descr, m.par, m.lung, m.larg, m.h, None])
@@ -394,6 +400,7 @@ tr { break-inside: avoid; }
 .note td { border: 0.5px solid #888; padding: 1.2mm 2mm; font-size: 8.4pt; }
 .note td:first-child { width: 24%; font-weight: bold; }
 .legenda { font-size: 7.6pt; margin: 1mm 0 3mm 0; }
+tr.nota td { font-size: 7.4pt; font-style: italic; color: #333; }
 .legenda span { background: #fff2a8; padding: 0 2mm; }
 .pag { break-before: page; }
 """
@@ -449,6 +456,8 @@ def html_stima(s: Stima) -> str:
             n += 1
             h.append(f"<tr><td class='c'>{n}</td><td class='cod'>{_e(v.codice)}</td>"
                      f"<td class='descr' colspan='8'>{_e(v.descrizione)}</td></tr>")
+            if v.nota:
+                h.append(f"<tr class='nota'><td></td><td></td><td colspan='8'>Nota: {_e(v.nota)}</td></tr>")
             for m in v.misure:
                 cls = "mis ip" if m.ipotesi else "mis"
                 h.append(f"<tr class='{cls}'><td></td><td></td><td>{_e(m.descr)}</td>"
