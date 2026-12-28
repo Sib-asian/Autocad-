@@ -103,3 +103,23 @@ def test_computo_da_presentare_senza_ipotesi_ne_dubbi():
     s.voci()[0].nota = "Spessore da confermare con la relazione."
     err = controlla_definitivo(s)
     assert any("ipotesi" in e for e in err) and any("da confermare" in e for e in err)
+
+
+def test_subtotali_per_parte_e_stesso_codice_in_capitoli_diversi(tmp_path):
+    from openpyxl import load_workbook
+    from rilievo.stima import scrivi_excel
+    s = _stima()
+    s.quadro = [RigaQE("P1", "Opere eseguite", base="cap.A", totale=True),
+                RigaQE("P2", "Opere di completamento", base="cap.C", totale=True)]
+    val = s.valori_quadro()
+    assert val["P1"] == s.capitoli[0].importo() and val["P2"] == s.capitoli[1].importo()
+    # lo stesso codice in due capitoli e' lecito (parti diverse del computo), nello stesso capitolo no
+    s.capitoli[1].voci.append(s.capitoli[0].voci[0])
+    assert not any("ripetuto" in e for e in controlla(s))
+    s.capitoli[0].voci.append(s.capitoli[0].voci[0])
+    assert any("ripetuto" in e for e in controlla(s))
+    s.capitoli[0].voci.pop(); s.capitoli[1].voci.pop()
+    p = tmp_path / "c.xlsx"
+    scrivi_excel(s, p)
+    f = [c.value for r in load_workbook(p)["Quadro economico"].iter_rows() for c in r if c.value]
+    assert any(isinstance(x, str) and x.startswith("=ROUND(C2") for x in f)

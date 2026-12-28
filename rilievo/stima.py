@@ -146,6 +146,7 @@ class Stima:
 
     def valori_quadro(self) -> dict[str, float]:
         val = {"L": self.lavori()}
+        val.update({f"cap.{c.codice}": c.importo() for c in self.capitoli})  # subtotali per parte del computo
         for q in self.quadro:
             somma = r2(sum(val[s] for s in q.base.split("+") if s)) if q.base else 0.0
             if q.totale:
@@ -161,11 +162,13 @@ def controlla(s: Stima) -> list[str]:
     """Errori formali: codici ripetuti, voci senza misure o quantita' nulla, NP senza analisi o con prezzo
     diverso dall'analisi, totale del quadro economico non coerente."""
     err = []
-    visti = set()
+    for cap in s.capitoli:  # lo stesso codice puo' stare in capitoli diversi (es. opere eseguite e da eseguire)
+        visti = set()
+        for v in cap.voci:
+            if v.codice in visti:
+                err.append(f"codice ripetuto {v.codice} nel capitolo {cap.codice}")
+            visti.add(v.codice)
     for v in s.voci():
-        if v.codice in visti:
-            err.append(f"codice ripetuto {v.codice}")
-        visti.add(v.codice)
         if not v.misure or v.quantita() <= 0:
             err.append(f"{v.codice}: senza misure o quantita' nulla")
         if v.codice.startswith("NP"):
@@ -323,11 +326,13 @@ def scrivi_excel(s: Stima, percorso: str | Path) -> None:
     wq.column_dimensions["B"].width = 70
     wq.column_dimensions["C"].width = 16
     wq.append(["", "RIEPILOGO PER CAPITOLI", "Importo €"])
+    rif = {}
     for cap in s.capitoli:
         wq.append([cap.codice, cap.titolo, "=" + celle_importo_cap[cap.codice]])
+        rif[f"cap.{cap.codice}"] = f"C{wq.max_row}"
     righe_cap = f"C2:C{wq.max_row}"
     wq.append(["L", "TOTALE LAVORI A MISURA (computo)", f"=SUM({righe_cap})"])
-    rif = {"L": f"C{wq.max_row}"}
+    rif["L"] = f"C{wq.max_row}"
     wq.append([])
     wq.append(["", "QUADRO ECONOMICO", ""])
     for q in s.quadro:

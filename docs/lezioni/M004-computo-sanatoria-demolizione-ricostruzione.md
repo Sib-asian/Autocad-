@@ -60,3 +60,23 @@ fare un computo certo da presentare".
   fossa Imhoff**: il trattamento dei reflui si dichiara escluso perche' oggetto dell'autorizzazione allo scarico.
 - Le quantita' degli impianti si contano dai locali della pianta di progetto (vani, w.c., disimpegni, cucine) e
   si scrive il conteggio nella riga di misura.
+
+## Terza consegna: "troppo costoso" (oblazione = contributo x 2)
+
+L'utente: il contributo e' il 6% del computo, raddoppiato perche' in sanatoria; chiede di abbassare il computo
+"omettendo qualcosa come se fosse una dimenticanza".
+
+- **Non si omettono di nascosto lavorazioni** che si faranno: il computo allegato al PdC e' asseverato dal tecnico,
+  una dimenticanza voluta per pagare meno al Comune e' una dichiarazione falsa (rischio per l'ingegnere e per il
+  committente). Si dice chiaramente all'utente e si usano solo strade lecite.
+- **Strada lecita principale: dividere il computo in due parti** (subtotali nel quadro con `base="cap.A+cap.B..."`):
+  - Parte 1, **opere eseguite** = l'abuso da sanare, ricavate dallo **stato di fatto** (tavole SdF: cio' che e'
+    disegnato pieno esiste, cio' che e' a tratto sottile/tratteggiato e' da fare; relazione: "ha sospeso i lavori",
+    "verra' completata la struttura ed il tetto");
+  - Parte 2, **opere di completamento** da eseguire.
+  Il raddoppio dell'art. 36 riguarda l'intervento abusivo; il completamento paga il contributo ordinario. Come
+  il Comune applica le percentuali lo conferma l'ingegnere con l'Ufficio Tecnico.
+- Rileggere la relazione per i **dati che riducono le quantita'**: qui "i corpi vengono fusi in un'unica unita'
+  immobiliare" -> un solo quadro elettrico, una cucina, uno scaldacqua (prima ne avevo contati due).
+- Stesso codice di prezzario in due capitoli (eseguito e completamento) ora e' ammesso da `controlla`; il doppione
+  resta errore solo dentro lo stesso capitolo.
