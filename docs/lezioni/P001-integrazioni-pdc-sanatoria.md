@@ -38,3 +38,11 @@ delega di incarico; nessun dato inventato.
 - Controllo incrociato: nel modulo 562,57 mq (= s.l.p., piano terra + primo) era scritto nella riga della superficie
   coperta. Si segnala all'utente, non si corregge da soli.
 - Le tariffe degli oneri del Comune non sono in rete: si chiedono all'ufficio tecnico (o un calcolo dello studio).
+
+## Revisione sul modello dell'utente
+- L'utente ha riscritto la lettera di affidamento nello stile dello studio (intestazione dei committenti, oggetto suo).
+  Quando l'utente corregge **un** documento di un pacchetto, quello diventa il modello: stesso **oggetto**, stessi
+  titoli e nomi (es. sempre "Dott. Ing.") in **tutti** gli altri, senza aspettare che lo chieda.
+- Si modifica il suo file (XML del docx) e non si rigenera da zero, cosi' le sue scelte di formato restano.
+- Refusi tipici da cercare nel file ritoccato a mano: righe unite ("n. 6195018"), la parola "Schema" rimasta nel
+  titolo, frasi tolte che servono (la copia del documento d'identita' per il DPR 445).
