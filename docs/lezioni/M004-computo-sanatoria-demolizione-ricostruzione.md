@@ -108,3 +108,13 @@ della voce (sono il progetto, non dimenticanze). Qui da 283.380 a 265.883 €:
 - ringhiere a bacchette semplici 18 kg/m (dettagliate nella nota) invece di 25;
 - ponteggio: un mese oltre il primo, non due.
 Nella **parte eseguita** non si sceglie niente: cambia solo se un fatto (materiale reale) lo dimostra.
+
+## Sesta richiesta: "le tamponature fatte sono le piu' scarse, usa materiali scarsi"
+
+- Il dato sulle opere eseguite viene dall'utente (fatto, non scelta): tamponature corpo A = cassa vuota in
+  forati 12+8 (2.1.9, 71,43 €/m², la tamponatura piu' economica del prezzario). La muratura **portante** della
+  sopraelevazione del corpo B resta poroton 2.1.24 perche' e' nelle tavole strutturali (Genio Civile).
+- Completamento al minimo a norma: grès rosso 5.1.4 anche all'interno, idropittura 11.1.4, portoncini PVC
+  vetrati 8.2.5.1, docce 70x70, soglie e davanzali in perlato 2 cm 10.1.1.2. Restano: coppi siciliani (relazione
+  e vincolo), isolante di copertura e massetto isolante (limiti di trasmittanza zona C).
+- Risultato: parte 1 141.415,56 €, parte 2 261.469,73 €, totale 402.885,29 €.
