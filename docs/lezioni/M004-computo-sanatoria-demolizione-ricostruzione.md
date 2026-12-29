@@ -147,3 +147,13 @@ Nella **parte eseguita** non si sceglie niente: cambia solo se un fatto (materia
 - Vecchie coperture del corpo B: in legno e coppi (dato della committenza) -> 21.1.19 + 21.1.21 + 21.1.22
   (33,77 €/m²) invece di 21.1.12 ferro e tavelloni (40,19), risulta 0,15 m invece di 0,25. Parte 1: 136.625,33 €.
   Il dato riferito va scritto nella nota ("come riferito dalla committenza").
+
+## Excel "corretto" dall'utente da trasformare in PDF
+
+- Prima di impaginare un computo modificato da altri, confrontarlo cella per cella con l'originale
+  (openpyxl, poi ricalcolo). Qui la parte 1 scendeva da 136.625 a 72.997 € togliendo voci che le tavole
+  smentiscono: tutte le casseforme (con il calcestruzzo di pilastri e travi ancora in computo), il ferro della
+  platea armata Ø16/25 della Tav. 1/A, le tamponature del piano terra visibili nello stato di fatto, 90 m² di
+  solaio del corpo B. Non impaginato: si offre la versione corretta senza note.
+- Versione "da presentare" = stesse voci e misure, note di lavoro tolte (copia della Stima con `nota=None` e
+  `note=[]`).
