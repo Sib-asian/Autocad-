@@ -139,6 +139,8 @@ Schemi d'errore e motivi: `docs/lezioni/RETROSPETTIVA-2026-12.md`.
 - Un valore barrato non vale; vale quello riscritto accanto. Una cifra illeggibile e' una domanda, mai una stima.
 - Profili di pratica e contenuti tipici: [../../../docs/guida/pratiche.md](../../../docs/guida/pratiche.md).
 
+- **Layout di attrezzature disegnato fuori tavola (T003)**: si copiano solo le attrezzature, mai i muri del
+  disegno sciolto (vale la pianta); controllo automatico attrezzature/muri e spostamento minimo per gruppi.
 - **Tavola "come l'esempio" (T002)**: l'esempio dello studio fornisce layout, cartiglio E specifiche
   (materiali, piastre, bulloni, saldature): usarle come dati di progetto in nero; i profili si prendono
   dagli esecutivi. Originali del cliente intatti (controllo per handle), tavola in un riquadro accanto,
