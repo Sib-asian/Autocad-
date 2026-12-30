@@ -106,3 +106,9 @@ controllo tutto (`rilievo docfa-controlla`) e rimando il PDF da reimportare. Sen
 i dati d'archivio (intestati, classamento) stanno in DOCFA.
 Tracciati ufficiali (DocumentiAttuali, DatiMetrici, DettaglioPoligoniNTF) scaricabili dal sito dell'Agenzia.
 Ricetta completa e trappole (immagine nera senza /Filter, poligoni DPR 138, C/2 con tettoia): lezione D003.
+
+## Unita' F/2 recuperata: scheda ed elaborato pronti da associare
+Pianta = stato di PROGETTO (com'e' dopo i lavori). Dal DWG si tengono muri, aperture, confini e scritte; si
+tolgono quote, retini, linee di sezione e impianti (fossa). Scheda A4 1:200 con `scheda_r12` (poligoni A
+principali, B accessori diretti, F cortile) ed elaborato A4 1:500 (perimetri e numero del sub). Nord preso dal
+simbolo della tavola (attenzione: puo' non essere in alto). Superficie catastale gruppo T: A + 50% B + 10% F.
