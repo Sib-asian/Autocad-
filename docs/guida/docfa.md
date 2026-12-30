@@ -16,6 +16,7 @@ validazione e rimedi). Si risponde in italiano semplice, quadro per quadro, con 
 | Unita' prima "in corso di costruzione" (F/3) ora finita | 3 - Ultimazione di fabbricato urbano |
 | Solo cambio d'uso | 4 - di Destinazione (da ... a ...) |
 | Planimetria mai presentata | 6 - Presentazione planimetria mancante |
+| Unita' collabente F/2 recuperata (es. magazzino C/2) | 1 - Planimetrica, **h - ristrutturazione**; unita' **in variazione** (V), stesso sub; planimetria + elaborato planimetrico aggiornato (Vademecum DOCFA, Agenzia Entrate) |
 
 - In DOCFA 4 il punto **1 - Planimetrica** apre l'elenco delle sotto-causali codificate (a-i): usare quelle.
   "5 - Altre" (testo libero) solo se nessuna va bene. (Errore mio del 03/12: avevo indicato 5 - Altre.)
